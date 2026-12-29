@@ -198,7 +198,11 @@ if (process.argv[2] === "pregled") {
   const S = Object.fromEntries(Object.entries(stranice).map(([f,s]) => [f,{n:puniNaslov(f,s),k:s.klasa,t:s.tijelo}]));
   const j = x => JSON.stringify(x).replace(/</g,"\\u003c");
   // Sve stranice su i u samom HTML-u, da se vide i tamo gdje JavaScript ne radi (npr. pregled podijeljenog fajla na iPhoneu)
-  const bezJs = Object.entries(stranice).map(([f,s]) => `<div class="str ${s.klasa}" id="${f}">${s.tijelo.replace(/<script type="application\/json"[\s\S]*?<\/script>/,"").replace(/src="(slike\/[^"]+)"/g,(_,p)=>`src="${slike[p]}"`).replace(/href="([a-z-]+\.html)(#[a-z0-9-]+)?"/g,(_,p,x)=>`href="${x||"#"+p}"`)}</div>`).join("\n");
+  // Meni bez JavaScripta je zasebna "stranica" za svaku stranicu, pa "Zatvori" vraća tačno tamo gdje si bio
+  const veze = h => h.replace(/src="(slike\/[^"]+)"/g,(_,p)=>`src="${slike[p]}"`).replace(/href="([a-z-]+\.html)(#[a-z0-9-]+)?"/g,(_,p,x)=>`href="${x||"#"+p}"`);
+  const dugmeMeni = /<button type="button" class="meni"[^>]*>Meni<\/button>/;
+  const bezJs = Object.entries(stranice).map(([f,s]) => `<div class="str ${s.klasa}" id="${f}">${veze(s.tijelo).replace(/<script type="application\/json"[\s\S]*?<\/script>/,"").replace(dugmeMeni,`<a class="meni" href="#meni-${f}">Meni</a>`)}</div>
+<div class="str meni-otvoren" id="meni-${f}">${veze(zaglavlje(f)).replace(dugmeMeni,`<a class="meni" href="#${f}">Zatvori</a>`)}</div>`).join("\n");
   fs.writeFileSync(process.argv[3], `${glava("Dr. Elvedin Pezić","")}
 <style>${css}</style><style>.str{display:none}.str[id="index.html"],.str:target,.str:has(:target){display:block}
 body:has(.str:not([id="index.html"]):target) .str[id="index.html"],body:has(.str:not([id="index.html"]) :target) .str[id="index.html"]{display:none}</style></head><body><div id="app">${bezJs}</div>

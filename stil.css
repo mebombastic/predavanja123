@@ -267,15 +267,16 @@ footer p{max-width:62em;margin-top:26px}
  .vrh nav{flex-wrap:wrap;gap:4px 16px;width:100%;font-size:16px}
  .js .meni{display:block;position:relative;z-index:2;padding:6px 0}.js .vrh .ime{position:relative;z-index:2}
  .js .vrh nav{display:none}
+ .str .meni{display:block;position:relative;z-index:2;padding:6px 0}.str .ime{position:relative;z-index:2}.str:not(.meni-otvoren) .vrh nav{display:none}
  .js .meni-otvoren{overflow:hidden}
- .js .meni-otvoren .vrh nav{display:block;position:fixed;inset:0;padding:92px var(--rub) 40px;overflow-y:auto;background:var(--noc);font-size:20px}
- .js .meni-otvoren .vrh nav>a,.js .meni-otvoren .biblioteka summary{display:block;padding:15px 0}
- .js .meni-otvoren .biblioteka summary{display:flex;justify-content:space-between}
- .js .meni-otvoren .biblioteka summary::after{width:9px;height:9px;margin-right:5px}
- .js .meni-otvoren .biblioteka div{padding:0 0 10px 20px}.js .meni-otvoren .biblioteka div a{padding:10px 0;color:var(--tiho)}
- .js .meni-otvoren .vrh nav>.istrazi{background:#2b444f;border-radius:10px;text-align:center;font-weight:600;padding:12px;margin-bottom:12px}
- .js .meni-otvoren .vrh nav>.pitaj,.js .meni-otvoren .vrh nav>.dugme{text-align:center;font-weight:600;border-radius:10px;padding:13px;margin-top:16px;font-size:18px}
- .js .meni-otvoren .vrh nav>.pitaj{border:1px solid var(--zar)}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .vrh nav{display:block;position:fixed;inset:0;padding:92px var(--rub) 40px;overflow-y:auto;background:var(--noc);font-size:20px}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .vrh nav>a,:is(.js .meni-otvoren,.str.meni-otvoren) .biblioteka summary{display:block;padding:15px 0}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .biblioteka summary{display:flex;justify-content:space-between}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .biblioteka summary::after{width:9px;height:9px;margin-right:5px}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .biblioteka div{padding:0 0 10px 20px}:is(.js .meni-otvoren,.str.meni-otvoren) .biblioteka div a{padding:10px 0;color:var(--tiho)}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .vrh nav>.istrazi{background:#2b444f;border-radius:10px;text-align:center;font-weight:600;padding:12px;margin-bottom:12px}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .vrh nav>.pitaj,:is(.js .meni-otvoren,.str.meni-otvoren) .vrh nav>.dugme{text-align:center;font-weight:600;border-radius:10px;padding:13px;margin-top:16px;font-size:18px}
+ :is(.js .meni-otvoren,.str.meni-otvoren) .vrh nav>.pitaj{border:1px solid var(--zar)}
 }
 @media(max-width:860px){
  body{font-size:17px}
