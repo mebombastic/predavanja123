@@ -120,13 +120,58 @@ function upali(red){
 }
 addEventListener("resize", () => document.querySelectorAll(".strelice").forEach(s => $("#"+s.dataset.za).stanje()));
 
-/* 5. Zaglavlje i meni na telefonu */
+/* 5. Moj put. Ako preglednik ne da pamćenje, vrijedi dok je stranica otvorena. */
+let put = {}; try { put = JSON.parse(localStorage.getItem("moj-put")) || {}; } catch {}
+const zapamti = () => { try { localStorage.setItem("moj-put", JSON.stringify(put)); } catch {} };
+function napredak(){
+  const a = $(".clanak[data-slug]"); if(!a) return;
+  const t = a.querySelector(".tekst").getBoundingClientRect(), s = a.dataset.slug, p = Math.round(100*stegni((innerHeight-t.top)/t.height));
+  if(p > (put[s]||0)){ put[s] = p; zapamti(); }
+}
+function mojPut(){
+  const k = [...document.querySelectorAll(".korak")]; if(!k.length) return;
+  const gotov = x => (put[x.dataset.slug]||0) >= 95, n = k.filter(gotov).length, poceto = k.some(x => put[x.dataset.slug]);
+  k.forEach(x => { const p = put[x.dataset.slug]||0; x.classList.toggle("gotov", gotov(x)); x.querySelector("em").textContent = gotov(x) ? "Pročitano" : p ? p+" %" : "Nije počet"; });
+  const d = k.find(x => !gotov(x)) || k[0], dalje = $("#put-dalje"), obrisi = $("#put-obrisi");
+  if(poceto) $("#put-stanje").textContent = n===k.length ? "Svi tekstovi su pročitani." : `Pročitano ${n} od ${k.length}. Pamti se samo na ovom uređaju.`;
+  dalje.href = d.getAttribute("href"); dalje.textContent = !poceto ? "Počni čitati" : n===k.length ? "Čitaj ponovo" : "Nastavi čitati";
+  obrisi.hidden = !poceto; obrisi.onclick = () => { put = {}; zapamti(); mojPut(); $("#put-stanje").textContent = "Obrisano. Počni od prvog teksta."; dalje.focus(); };
+}
+
+/* 6. Pretraga cijele stranice */
+function pretraga(){
+  const u = $("#trazi-sve"); if(!u) return;
+  const sve = JSON.parse($("#indeks").textContent).map(x => ({...x, a:norm(x.n), b:norm(x.n+" "+x.o+" "+x.t+" "+x.v)}));
+  u.oninput = () => {
+    const r = norm(u.value).split(/\s+/).filter(Boolean), mjesto = $("#rezultati"); mjesto.replaceChildren();
+    if(!r.length){ $("#broj").textContent = ""; return; }
+    // prvo ono što ima riječ u naslovu
+    const n = sve.filter(x => r.every(w => x.b.includes(w))).sort((x,y) => r.every(w => y.a.includes(w)) - r.every(w => x.a.includes(w)));
+    $("#broj").textContent = n.length ? "Pronađeno: "+n.length : "Nema ništa pod tim pojmom. Probaj kraću riječ.";
+    mjesto.append(...n.slice(0,40).map(x => {
+      const a = document.createElement("a"), van = x.u.startsWith("http"); a.className = "nadjeno"; a.href = !van && window.PREGLED ? "#"+x.u : x.u;
+      if(van){ a.target = "_blank"; a.rel = "noopener"; }
+      for(const [t,s] of [["small",x.v],["strong",x.n],["span",x.o]]){ const d = document.createElement(t); d.textContent = s; a.append(d); }
+      return a;
+    }));
+  };
+  u.focus({preventScroll:true});
+}
+// Otvara pitanje ili dio stranice na koji link pokazuje
+function sidro(){
+  const id = window.PREGLED ? location.hash.split("#")[2] : location.hash.slice(1), d = id && document.getElementById(id); if(!d) return;
+  if(d.matches("details")) d.open = true;
+  requestAnimationFrame(() => d.scrollIntoView({behavior:"instant", block:"start"}));
+}
+
+/* 7. Zaglavlje i meni na telefonu */
 const naVrhu = () => document.body.classList.toggle("pomjereno", scrollY > 30);
 function meni(otvoren){ document.body.classList.toggle("meni-otvoren", otvoren); const b = $(".meni"); b.setAttribute("aria-expanded", otvoren); b.textContent = otvoren ? "Zatvori" : "Meni"; }
-addEventListener("scroll", naVrhu, {passive:true});
-addEventListener("keydown", e => { if(e.key==="Escape" && document.body.classList.contains("meni-otvoren")){ meni(false); $(".meni").focus(); } });
-matchMedia("(min-width: 861px)").addEventListener("change", () => meni(false));
+addEventListener("scroll", () => { naVrhu(); napredak(); }, {passive:true});
+addEventListener("click", e => { const b = $(".biblioteka"); if(b.open && !b.contains(e.target)) b.open = false; if(e.target.closest(".vrh nav a")) meni(false); });
+addEventListener("keydown", e => { const b = $(".biblioteka"); if(e.key==="Escape" && b.open){ b.open = false; b.firstElementChild.focus(); return; } if(e.key==="Escape" && document.body.classList.contains("meni-otvoren")){ meni(false); $(".meni").focus(); } });
+matchMedia("(min-width: 1061px)").addEventListener("change", () => meni(false));
 document.documentElement.classList.add("js");
 
-function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); racun(); redovi(); }
+function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); racun(); redovi(); mojPut(); pretraga(); sidro(); }
 if(!window.PREGLED) pokreni();

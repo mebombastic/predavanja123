@@ -2,17 +2,20 @@
 // node izgradi.js pregled <fajl>  pravi i jedan fajl u kojem rade sve stranice (za slanje na pregled)
 const fs = require("fs"), path = require("path");
 const T = require("./sadrzaj/tekstovi.js"), { FB, IG, predavanja, hadisi, pitanja, pisma } = require("./sadrzaj/ostalo.js");
+const SURE = require("./sadrzaj/sure.js"), IZRAZI = require("./sadrzaj/izrazi.js");
 const e = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const van = 'target="_blank" rel="noopener"';
 const url = t => t.tijelo ? `tekst-${t.slug}.html` : (t.link || FB);
 const a = t => `href="${url(t)}"${t.tijelo ? "" : " "+van}`;
-const MENI = [["predavanja.html","Predavanja"],["tekstovi.html","Tekstovi"],["pitanja.html","Pitanja"],["hadisi.html","Hadisi"],["kontakt.html","Kontakt"]];
+// Meni. "Biblioteka" se otvara i sadrži podstranice.
+const BIBLIOTEKA = [["moj-put.html","Moj put"],["tekstovi.html","Tekstovi po temi"],["sure.html","Sure"],["arapski.html","Arapski izrazi"],["hadisi.html","Hadisi"],["in-english.html","In English"]];
+const MENI = [["predavanja.html","Predavanja"],["pitanja.html","Pitanja"],["pretraga.html","Pretraga"]];
 const VELICINE = { "portret.jpg":[1198,1800], "plava.jpg":[1184,764], "predavanje.jpg":[1184,860], "govor.jpg":[1184,860] };
 const img = (s, alt, x="") => { const [w,h] = VELICINE[s] || [1184,652]; return `<img src="slike/${s}" width="${w}" height="${h}" alt="${e(alt)}"${x}>`; };
 const LAZY = ' loading="lazy"';
 
 const STRELICA = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-const pitanje = q => `<details class="pitanje"><summary>${e(q.p)}</summary><div>${q.o.map(x => `<p>${e(x)}</p>`).join("")}${q.tekst ? `<a href="tekst-${q.tekst}.html">Cijeli tekst</a>` : q.video !== undefined ? `<p>Odgovor je u kratkom videu.</p><a href="${q.video||FB}" ${van}>Potraži na njegovom Facebooku</a>` : ""}</div></details>`;
+const pitanje = (q, i, svi) => `<details class="pitanje"${svi && svi.length===pitanja.length ? ` id="pitanje-${i+1}"` : ""}><summary>${e(q.p)}</summary><div>${q.o.map(x => `<p>${e(x)}</p>`).join("")}${q.tekst ? `<a href="tekst-${q.tekst}.html">Cijeli tekst</a>` : q.video !== undefined ? `<p>Odgovor je u kratkom videu.</p><a href="${q.video||FB}" ${van}>Potraži na njegovom Facebooku</a>` : ""}</div></details>`;
 const strelice = (za, sta) => `<div class="strelice" data-za="${za}"><button type="button" data-s="-1" aria-label="Prethodno: ${sta}">${STRELICA}</button><button type="button" data-s="1" aria-label="Sljedeće: ${sta}">${STRELICA}</button></div>`;
 const tabovi = (za, lista) => `<div class="tabovi" data-za="${za}" role="group" aria-label="Teme">${lista.map(([v,n],i) => `<button type="button" aria-pressed="${!i}" data-tema="${e(v)}">${e(n)}</button>`).join("")}</div>`;
 // Osmokraka zvijezda kao oznaka na početku ajeta (rub el-hizb)
@@ -23,13 +26,14 @@ const LUK = "M16 440V182C16 116 72 88 112 60 132 46 144 32 150 10 156 32 168 46 
 const VRATA = `<svg class="skriveno" aria-hidden="true"><defs><radialGradient id="svjetlost" cx="150" cy="150" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc58f"/><stop offset=".22" stop-color="#c8703c"/><stop offset=".6" stop-color="#4d2c22"/><stop offset="1" stop-color="#14212a"/></radialGradient></defs></svg>`;
 const vrata = t => `<a class="vrata" data-tema="${e(t.tema)}" ${a(t)}><svg viewBox="0 0 300 440" preserveAspectRatio="none" aria-hidden="true"><path class="tama" d="${LUK}"/><path class="sjaj" d="${LUK}" fill="url(#svjetlost)"/><path class="rub" d="M16 440V182C16 116 72 88 112 60 132 46 144 32 150 10 156 32 168 46 188 60 228 88 284 116 284 182V440M0 182h22v9H0M300 182h-22v9h22M0 428h24v12M300 428h-24v12"/></svg><svg class="kandilj" viewBox="0 0 60 150" aria-hidden="true"><path class="lanac" d="M30 0v72M30 72 20 91M30 72l10 19"/><path class="staklo" d="M20 91h20c-1 8-4 10-4 14 10 3 16 9 14 18-2 9-11 14-20 14s-18-5-20-14c-2-9 4-15 14-18 0-4-3-6-4-14Z"/><path class="lanac" d="M24 137h12l-3 7h-6Z"/></svg><span class="vrata-tekst"><strong>${e(t.kratko)}</strong><small>${e(t.naslov)}</small><em>${t.tijelo?"Pročitaj":"Na Facebooku"}</em></span></a>`;
 const OPIS_TEME = { "Vjerovanje":"O zaklinjanju, zakletvi, sihru i uroku.", "Svakodnevnica":"O bradi, hrani, cigaretama, Novoj godini i odmoru iz dijaspore.", "Namaz i dova":"O dovi svojim riječima i potiranju po čarapama.", "Porodica":"O imenima, odgoju djece i razvodu." };
+const veza = (u,n,f) => `<a href="${u}"${u===f||(u==="tekstovi.html"&&f.startsWith("tekst-"))?' aria-current="page"':""}>${n}</a>`;
 const zaglavlje = f => `<header class="vrh">
   <a class="ime" href="index.html"${f==="index.html"?' aria-current="page"':""}>dr. Elvedin Pezić</a>
   <button type="button" class="meni" aria-expanded="false" aria-controls="meni">Meni</button>
-  <nav id="meni" aria-label="Glavni meni">${MENI.map(([u,n]) => `<a href="${u}"${u===f||(u==="tekstovi.html"&&f.startsWith("tekst-"))?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
+  <nav id="meni" aria-label="Glavni meni"><a class="istrazi" href="index.html#teme">Istraži</a><details class="biblioteka"><summary${BIBLIOTEKA.some(([u]) => u===f)||f.startsWith("tekst-")?' class="ovdje"':""}>Biblioteka</summary><div>${BIBLIOTEKA.map(([u,n]) => veza(u,n,f)).join("")}</div></details>${MENI.map(([u,n]) => veza(u,n,f)).join("")}<a class="pitaj" href="kontakt.html"${f==="kontakt.html"?' aria-current="page"':""}>Postavi pitanje</a><a class="dugme" href="moj-put.html">Počni učiti</a></nav>
 </header>`;
 const podnozje = `<footer>
-  <div><a class="ime" href="index.html">dr. Elvedin Pezić</a><nav aria-label="Meni u podnožju">${MENI.map(([u,n]) => `<a href="${u}">${n}</a>`).join("")}<a href="${FB}" ${van}>Facebook</a><a href="${IG}" ${van}>Instagram</a></nav></div>
+  <div><a class="ime" href="index.html">dr. Elvedin Pezić</a><nav aria-label="Meni u podnožju">${[...MENI,...BIBLIOTEKA,["kontakt.html","Kontakt"]].map(([u,n]) => `<a href="${u}">${n}</a>`).join("")}<a href="${FB}" ${van}>Facebook</a><a href="${IG}" ${van}>Instagram</a></nav></div>
   <p>Ovo je nezvanična stranica i prijedlog dizajna. Dr. Elvedin Pezić je nije objavio niti odobrio. Tekstovi, citati i slike preuzeti su s njegovih javnih objava i pripadaju njemu, odnosno njihovim autorima.</p>
 </footer>`;
 
@@ -99,7 +103,7 @@ const racun = `<div class="racun">
 const pasus = p => typeof p === "string" ? `<p>${e(p)}</p>` : p.ol ? `<ol>${p.ol.map(x => `<li>${e(x)}</li>`).join("")}</ol>` : `<ul>${p.ul.map(x => `<li>${e(x)}</li>`).join("")}</ul>`;
 puni.forEach((t,i) => {
   const s = puni[(i+1)%puni.length];
-  dodaj(url(t), t.naslov, t.uvod, "s-tekst", `<article class="clanak">
+  dodaj(url(t), t.naslov, t.uvod, "s-tekst", `<article class="clanak" data-slug="${t.slug}">
   <a class="natrag" href="tekstovi.html">Svi tekstovi</a>
   <h1>${e(t.naslov)}</h1>${t.podnaslov?`\n  <p class="podnaslov">${e(t.podnaslov)}</p>`:""}
   <div class="tekst">${t.tijelo.map(pasus).join("\n")}</div>${t.racun?racun:""}
@@ -122,6 +126,44 @@ dodaj("kontakt.html","Kontakt","Gdje pratiti dr. Elvedina Pezića i kako mu pisa
   <li><a href="${IG}" ${van}>@pezic_elvedin</a><span>Instagram: kratki videi i odgovori na pitanja</span></li>
   <li><a href="${FB}" ${van}>Elvedin Pezić</a><span>Facebook: tekstovi svaki dan. Tu mu možeš poslati i e-mail, dugmetom „Send Email“.</span></li>
 </ul></section>`);
+
+/* Moj put: šta je pročitano pamti se samo u pregledniku posjetioca */
+dodaj("moj-put.html","Moj put","Pet cijelih tekstova dr. Elvedina Pezića, redom, s oznakom dokle si stigao.","s-put",`<div class="put"><div><h1>Moj put</h1><p id="put-stanje" aria-live="polite">Počni od prvog teksta. Stranica pamti dokle si stigao, bez prijave i samo na ovom uređaju.</p><a class="dugme" id="put-dalje" href="${url(puni[0])}">Počni čitati</a><button type="button" class="dugme obris" id="put-obrisi" hidden>Počni ispočetka</button></div>
+<ol class="koraci">${puni.map(t => `<li><a class="korak" data-slug="${t.slug}" href="${url(t)}">${HIZB}<span><strong>${e(t.naslov)}</strong><small>${e(t.tema)}</small></span><em>Nije počet</em></a></li>`).join("")}</ol></div>`);
+
+/* Sure */
+const spisakAlat = (lista, opis, primjer) => `<div class="filter" id="filter" role="group" aria-label="${opis}">${lista.map(([v,n],i) => `<button type="button" aria-pressed="${!i}" data-tema="${e(v)}">${e(n)}</button>`).join("")}</div>
+  <div class="trazi"><label for="upit">Pretraži</label><input id="upit" type="search" placeholder="${primjer}" autocomplete="off"></div>`;
+dodaj("sure.html","Sure","Svih 114 kur'anskih sura, s brojem ajeta.","s-sure",`<div class="naslov"><h1>Sure</h1><p>Svih 114 sura po redu. Sura se otvara na stranici quran.com, gdje možeš uključiti bosanski prijevod.</p></div>
+<div class="spisak">
+  ${spisakAlat([["","Sve"],["Mekanska","Mekanske"],["Medinska","Medinske"]],"Mjesto objave","npr. Jasin ili 36")}
+  <div id="lista" class="sure">${SURE.map(([n,ar,x,m],i) => { const v = m==="k"?"Mekanska":"Medinska"; return `<a class="red sura" data-tema="${v}" data-trag="${i+1} ${e(n.replace(/[-']/g,""))}" href="https://quran.com/${i+1}" ${van}><b>${i+1}</b><span><strong>${e(n)}</strong><small>${v}, ${x} ajeta</small></span><i lang="ar" dir="rtl">${ar}</i></a>`; }).join("")}
+    <p id="nista" role="status" hidden>Nema sure pod tim imenom. Probaj kraće ili upiši broj.</p></div>
+</div>`);
+
+/* Arapski izrazi */
+dodaj("arapski.html","Arapski izrazi","Česti arapski izrazi, s pismom i značenjem.","s-arapski",`<div class="naslov"><h1>Arapski izrazi</h1><p>Česti izrazi i pojmovi, kako se pišu i šta znače.</p></div>
+${IZRAZI.map(([g,l]) => `<section class="izrazi"><h2>${e(g)}</h2><dl>${l.map(([n,ar,z]) => `<div><dt><i lang="ar" dir="rtl">${ar}</i>${e(n)}</dt><dd>${e(z)}</dd></div>`).join("")}</dl></section>`).join("\n")}
+<p class="biljeska">Kratka objašnjenja sastavljena su za ovu stranicu i nisu njegove riječi.</p>`);
+
+/* In English */
+dodaj("in-english.html","In English","A short guide in English to this site about Dr. Elvedin Pezić.","s-english",`<article class="clanak" lang="en"><h1>In English</h1><div class="tekst"><p>Dr. Elvedin Pezić is a Bosnian lecturer. He speaks and writes about faith in everyday life: prayer, family, belief and customs. His lectures and texts are in Bosnian.</p><p>This is an unofficial site and a design proposal. He has not published or approved it.</p></div>
+<ul class="vodic">${[["predavanja.html","Lectures","Short clips, grouped by the lecture they come from"],["tekstovi.html","Texts","Articles by topic, five of them in full"],["pitanja.html","Questions","Short answers taken from his posts"],["hadisi.html","Hadiths","Hadiths he has shared"],["sure.html","Surahs","All 114, opening on quran.com, where you can choose English"],["kontakt.html","Contact","His Facebook and Instagram"]].map(([u,n,o]) => `<li><a href="${u}"><strong>${n}</strong><span>${o}</span></a></li>`).join("")}</ul></article>`);
+
+/* Pretraga cijele stranice */
+const ravno = x => typeof x === "string" ? x : (x.ol||x.ul).join(" ");
+const INDEKS = [
+  ...T.map(t => ({ v:"Tekst", n:t.naslov, o:t.uvod, t:[t.kratko,t.tema,...(t.tijelo||[]).map(ravno)].join(" "), u:url(t) })),
+  ...pitanja.map((q,i) => ({ v:"Pitanje", n:q.p, o:q.o[0]||"Odgovor je u kratkom videu.", t:q.o.join(" "), u:`pitanja.html#pitanje-${i+1}` })),
+  ...predavanja.flatMap(p => p.videi.map(v => ({ v:"Video", n:v.t, o:p.naziv, t:"", u:v.link||FB }))),
+  ...hadisi.map(h => ({ v:"Hadis", n:h[0], o:h[1], t:"", u:"hadisi.html" })),
+  ...IZRAZI.flatMap(([,l]) => l.map(([n,,z]) => ({ v:"Arapski izraz", n, o:z, t:"", u:"arapski.html" }))),
+  ...SURE.map((s,i) => ({ v:"Sura", n:`${i+1}. ${s[0]}`, o:`${s[2]} ajeta`, t:s[0].replace(/[-']/g,""), u:`https://quran.com/${i+1}` }))
+];
+dodaj("pretraga.html","Pretraga","Pretraži tekstove, pitanja, videe, hadise i sure.","s-pretraga",`<div class="naslov"><h1>Pretraga</h1></div>
+<div class="pretraga"><label for="trazi-sve">Tekstovi, pitanja, videi, hadisi i sure</label><input id="trazi-sve" type="search" placeholder="npr. dova" autocomplete="off">
+<p id="broj" role="status"></p><div id="rezultati"></div>
+<script type="application/json" id="indeks">${JSON.stringify(INDEKS).replace(/</g,"\\u003c")}</script></div>`);
 
 const glava = (n,o) => `<!doctype html>
 <html lang="bs">
@@ -159,8 +201,8 @@ if (process.argv[2] === "pregled") {
 <style>${css}</style></head><body><div id="app"></div>
 <script>window.PREGLED=true;const SLIKE=${j(slike)},STR=${j(S)};</script>
 <script>${fs.readFileSync(path.join(__dirname,"skripta.js"),"utf8")}
-function otvori(){const f=location.hash.slice(1)||"index.html",s=STR[f]||STR["index.html"];document.title=s.n;document.body.className=s.k;
-document.querySelector("#app").innerHTML=s.t.replace(/src="(slike\\/[^"]+)"/g,(_,p)=>'src="'+SLIKE[p]+'"').replace(/href="([a-z-]+\\.html)"/g,'href="#$1"');
+function otvori(){const f=location.hash.slice(1).split("#")[0]||"index.html",s=STR[f]||STR["index.html"];document.title=s.n;document.body.className=s.k;
+document.querySelector("#app").innerHTML=s.t.replace(/src="(slike\\/[^"]+)"/g,(_,p)=>'src="'+SLIKE[p]+'"').replace(/href="([a-z-]+\\.html)(#[a-z0-9-]+)?"/g,'href="#$1$2"');
 scrollTo({top:0,behavior:"instant"});pokreni();}
 addEventListener("hashchange",otvori);otvori();</script></body></html>`);
 }
