@@ -52,66 +52,20 @@ function crtajProlaz(t){
   return ulaz < 1;
 }
 
-/* 2. Točak tema */
-let krug, T, N, dugmad = [], cilj = 3, mjesto = 3, birano = -1, vuce = null, vuceno = false, paljenje;
-const razlika = (i,m) => { const d = ((i-m)%N+N)%N; return d>N/2 ? d-N : d; };
-function idi(m){ cilj = m; pokaziTemu(((Math.round(m)%N)+N)%N); if(mirno) mjesto = cilj; trazi(); }
-function pokaziTemu(i){
-  if(i===birano) return; birano = i; const o = TEME[i], l = $("#tema-link");
-  $("#tema-kratko").textContent = o.k; $("#tema-naslov").textContent = o.n; $("#tema-dalje").textContent = o.p ? "Pročitaj" : "Na Facebooku";
-  l.href = o.p && window.PREGLED ? "#"+o.l : o.l;
-  if(o.p) l.removeAttribute("target"); else { l.target = "_blank"; l.rel = "noopener"; }
-  dugmad.forEach((b,j) => b.setAttribute("aria-current", j===i));
-  // kandilj se nakratko ugasi pa ponovo upali
-  l.classList.remove("gori"); clearTimeout(paljenje); paljenje = setTimeout(() => l.classList.add("gori"), mirno ? 0 : 160);
-}
-/* Polumjesec stoji, a petokraka u njemu se okreće: jedan krak za svaku temu, pa se uvijek zaustavi uspravno */
-function petokraka(c, x, y, r, kut){
-  c.beginPath();
-  for(let i=0;i<10;i++){ const q = kut-TAU/4+i*TAU/10, d = i%2 ? r*.382 : r; c.lineTo(x+d*Math.cos(q), y+d*Math.sin(q)); }
-  c.closePath();
-}
-function crtajTocak(){
-  mjesto += (cilj-mjesto)*.14; if(Math.abs(cilj-mjesto)<.002) mjesto = cilj;
-  const {c,w} = T, s = w/2, r = s*.97, uski = innerWidth<=860, korak = uski ? 19 : 13, R = r+(uski?4:14);
-  dugmad.forEach((b,i) => {
-    const d = razlika(i,mjesto), a = Math.abs(d);
-    b.style.transform = `rotate(${d*korak}deg) translateX(${R}px)`;
-    b.style.opacity = stegni(1.08-a*.24); b.style.visibility = a>(uski?3.3:4.2) ? "hidden" : "visible";
-  });
-  c.clearRect(0,0,w,w); c.lineJoin = "round";
-  const zlato = c.createLinearGradient(0,0,w*.7,w); zlato.addColorStop(0,"#fbeccb"); zlato.addColorStop(1,"#c99a62");
-  const g = Math.acos(.8/.96), x = s+r*.2, u = Math.atan2(.96*Math.sin(g), .6);
-  c.fillStyle = zlato; c.beginPath(); c.arc(s,s,r*.96,g,TAU-g); c.arc(x,s,r*Math.hypot(.6,.96*Math.sin(g)),-u,u,true); c.closePath(); c.fill();
-  petokraka(c, x+r*.03, s+r*.03, r*.56, -mjesto*TAU/5); c.fill();
-  return mjesto !== cilj;
-}
-addEventListener("pointermove", e => { if(!vuce) return;
-  const d = e.pointerType==="touch" ? e.clientX-vuce.x : e.clientY-vuce.y;
-  if(Math.abs(d)>8) vuceno = true;
-  if(vuceno) idi(vuce.m-d/52);
-});
-for(const v of ["pointerup","pointercancel"]) addEventListener(v, () => { if(vuce && vuceno){ idi(Math.round(cilj)); setTimeout(() => vuceno = false); } vuce = null; });
-
 /* Crta se samo kad se nešto mijenja */
 let zakazano = false;
 function trazi(){ if(!zakazano && prolaz){ zakazano = true; requestAnimationFrame(kadar); } }
-function kadar(t){ zakazano = false; if(!prolaz) return; const a = crtajProlaz(t), b = crtajTocak(); if(a||b) trazi(); }
+function kadar(t){ zakazano = false; if(!prolaz) return; if(crtajProlaz(t)) trazi(); }
 addEventListener("scroll", trazi, {passive:true});
-addEventListener("resize", () => { if(prolaz){ P.mjeri(); T.mjeri(); trazi(); } });
+addEventListener("resize", () => { if(prolaz){ P.mjeri(); trazi(); } });
 
 function pocetna(){
   prolaz = $("#prolaz"); if(!prolaz) return;
   P = platno($("#zvijezda")); slika = $("#slika"); foto = $("#slika img"); pocetak = performance.now();
-  krug = $("#krug"); T = platno($("#krug canvas")); N = TEME.length; birano = -1; mjesto = cilj;
-  dugmad = TEME.map((o,i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = o.k; b.onclick = () => { if(!vuceno) idi(cilj+razlika(i,cilj)); }; krug.append(b); return b; });
-  krug.onpointerdown = e => { vuceno = false; vuce = {x:e.clientX,y:e.clientY,m:cilj}; };
-  $("#naprijed").onclick = () => idi(Math.round(cilj)+1);
-  $("#nazad").onclick = () => idi(Math.round(cilj)-1);
-  idi(cilj);
+  trazi();
 }
 
-/* 3. Pretraga tekstova */
+/* 2. Pretraga tekstova */
 function tekstovi(){
   const upit = $("#upit"); if(!upit) return;
   const redovi = [...document.querySelectorAll(".red")].map(d => ({d, trag:norm(d.textContent+" "+d.dataset.trag+" "+d.dataset.tema)}));
@@ -125,18 +79,7 @@ function tekstovi(){
   dugm.forEach(b => b.onclick = () => { tema = b.dataset.tema; dugm.forEach(x => x.setAttribute("aria-pressed", x===b)); filtriraj(); });
 }
 
-/* 4. Galerija */
-function galerija(){
-  const d = $("#uvecano"); if(!d) return;
-  const sve = [...document.querySelectorAll(".galerija button")]; let i = 0;
-  const pokazi = n => { i = (n+sve.length)%sve.length; const s = sve[i].querySelector("img"), v = d.querySelector("img"); v.src = s.src; v.alt = s.alt; d.querySelector("p").textContent = s.alt; };
-  sve.forEach((b,n) => b.onclick = () => { pokazi(n); d.showModal(); });
-  d.querySelectorAll("button").forEach(b => b.onclick = () => +b.dataset.k ? pokazi(i + +b.dataset.k) : d.close());
-  d.onclick = e => { if(e.target===d) d.close(); };
-  d.onkeydown = e => { if(e.key==="ArrowRight") pokazi(i+1); if(e.key==="ArrowLeft") pokazi(i-1); };
-}
-
-/* 5. Račun za cigarete */
+/* 3. Račun za cigarete */
 function racun(){
   if(!$("#cijena")) return;
   const km = n => { const [c,d] = n.toFixed(2).split("."); return c.replace(/\B(?=(\d{3})+$)/g,".") + (d==="00"?"":","+d) + " KM"; };
@@ -144,28 +87,18 @@ function racun(){
   $("#cijena").oninput = $("#kutija").oninput = () => { const mj = broj("#cijena")*broj("#kutija")*30; $("#mjesec").textContent = km(mj); $("#godina").textContent = km(mj*12); };
 }
 
-/* 6. Tabovi i redovi koji se listaju */
-function redovi(){
-  document.querySelectorAll(".strelice").forEach(s => {
-    const red = $("#"+s.dataset.za), d = [...s.children];
-    red.stanje = () => { const kraj = red.scrollWidth-red.clientWidth; s.hidden = kraj < 8; d[0].disabled = red.scrollLeft < 8; d[1].disabled = red.scrollLeft > kraj-8; };
-    d.forEach(b => b.onclick = () => red.scrollBy({left:+b.dataset.s*[...red.children].find(x => !x.hidden).offsetWidth, behavior:mirno?"auto":"smooth"}));
-    red.onscroll = red.stanje;
-  });
+/* 4. Tabovi na stranici s predavanjima */
+function tabovi(){
   document.querySelectorAll(".tabovi").forEach(t => {
-    const red = $("#"+t.dataset.za), d = [...t.children];
-    const biraj = b => {
+    const d = [...t.children];
+    d.forEach(b => b.onclick = () => {
       d.forEach(x => x.setAttribute("aria-pressed", x===b));
-      for(const x of red.children) x.hidden = b.dataset.tema && x.dataset.tema !== b.dataset.tema;
-      red.scrollLeft = 0; if(red.stanje) red.stanje();
-    };
-    d.forEach(b => b.onclick = () => biraj(b)); biraj(d[0]);
+      for(const x of $("#"+t.dataset.za).children) x.hidden = b.dataset.tema && x.dataset.tema !== b.dataset.tema;
+    });
   });
-  document.querySelectorAll(".strelice").forEach(s => $("#"+s.dataset.za).stanje());
 }
-addEventListener("resize", () => document.querySelectorAll(".strelice").forEach(s => $("#"+s.dataset.za).stanje()));
 
-/* 7. Zaglavlje i meni na telefonu */
+/* 5. Zaglavlje i meni na telefonu */
 const naVrhu = () => document.body.classList.toggle("pomjereno", scrollY > 30);
 function meni(otvoren){ document.body.classList.toggle("meni-otvoren", otvoren); const b = $(".meni"); b.setAttribute("aria-expanded", otvoren); b.textContent = otvoren ? "Zatvori" : "Meni"; }
 addEventListener("scroll", naVrhu, {passive:true});
@@ -173,5 +106,5 @@ addEventListener("keydown", e => { if(e.key==="Escape" && document.body.classLis
 matchMedia("(min-width: 861px)").addEventListener("change", () => meni(false));
 document.documentElement.classList.add("js");
 
-function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); galerija(); racun(); redovi(); }
+function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); racun(); tabovi(); }
 if(!window.PREGLED) pokreni();

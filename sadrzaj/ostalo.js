@@ -11,16 +11,6 @@ exports.predavanja = [
     videi:[{t:"Da li je halal zarada od kupovine i preprodaje automobila?", slika:"portret.jpg"}] }
 ];
 
-// NOVA SLIKA: ubaci je u folder "slike" i dodaj red ovdje.
-exports.galerija = [
-  { slika:"portret.jpg", w:1198, h:1800, opis:"U studiju" },
-  { slika:"mekka-selfie.jpg", w:1184, h:1456, opis:"Kiša u časnoj Mekki" },
-  { slika:"predavanje.jpg", w:1184, h:860, opis:"Predavanje „Vjernik u ogledalu Kur'ana“" },
-  { slika:"mekka-boja.jpg", w:1184, h:1090, opis:"Kiša u Mekki nakon jacije namaza" },
-  { slika:"plava.jpg", w:1184, h:764, opis:"Predavanje „Deset savjeta muslimanu sadašnjice“" },
-  { slika:"govor.jpg", w:1184, h:860, opis:"Predavanje „Vjernik u ogledalu Kur'ana“" }
-];
-
 exports.hadisi = [
   ["Dok je neki čovjek išao putem, naišao je na putu na granu s trnjem pa ju je sklonio. Uzvišeni Allah ga je za to pohvalio i oprostio mu grijehe.","Prenosi Ebu Hurejra, radijallahu anhu (Muslim)"],
   ["Ko je uskraćen za blagost uskraćen je za svako dobro.","Prenosi Džerir, radijallahu anhu (Muslim)"],
