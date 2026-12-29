@@ -65,10 +65,10 @@ function pokaziTemu(i){
   // kandilj se nakratko ugasi pa ponovo upali
   l.classList.remove("gori"); clearTimeout(paljenje); paljenje = setTimeout(() => l.classList.add("gori"), mirno ? 0 : 160);
 }
-/* Polumjesec stoji, a osmokraka zvijezda (rub el-hizb) u njemu se okreće s temama */
-function osmokraka(c, x, y, r, kut){
+/* Polumjesec stoji, a petokraka u njemu se okreće: jedan krak za svaku temu, pa se uvijek zaustavi uspravno */
+function petokraka(c, x, y, r, kut){
   c.beginPath();
-  for(let i=0;i<16;i++){ const q = kut+i*TAU/16, d = i%2 ? r*Math.cos(TAU/8)/Math.cos(TAU/16) : r; c.lineTo(x+d*Math.cos(q), y+d*Math.sin(q)); }
+  for(let i=0;i<10;i++){ const q = kut-TAU/4+i*TAU/10, d = i%2 ? r*.382 : r; c.lineTo(x+d*Math.cos(q), y+d*Math.sin(q)); }
   c.closePath();
 }
 function crtajTocak(){
@@ -83,11 +83,7 @@ function crtajTocak(){
   const zlato = c.createLinearGradient(0,0,w*.7,w); zlato.addColorStop(0,"#fbeccb"); zlato.addColorStop(1,"#c99a62");
   const g = Math.acos(.8/.96), x = s+r*.2, u = Math.atan2(.96*Math.sin(g), .6);
   c.fillStyle = zlato; c.beginPath(); c.arc(s,s,r*.96,g,TAU-g); c.arc(x,s,r*Math.hypot(.6,.96*Math.sin(g)),-u,u,true); c.closePath(); c.fill();
-  const kut = mjesto*korak*Math.PI/180, z = r*.66;
-  c.fillStyle = "#10243a"; osmokraka(c,x,s,z,-kut); c.fill(); c.strokeStyle = zlato; c.lineWidth = uski?1.6:2.2; c.stroke();
-  c.lineWidth = 1; zvijezda(c,x,s,z*.9,16,6,-kut,"rgba(246,227,195,.6)");
-  c.strokeStyle = "rgba(246,227,195,.75)"; osmokraka(c,x,s,z*.72,-kut+TAU/16); c.stroke();
-  c.fillStyle = "#ff8a4c"; osmokraka(c,x,s,z*.27,kut); c.fill();
+  petokraka(c, x+r*.03, s+r*.03, r*.56, -mjesto*TAU/5); c.fill();
   return mjesto !== cilj;
 }
 addEventListener("pointermove", e => { if(!vuce) return;
