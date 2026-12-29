@@ -2,213 +2,221 @@
 @font-face{font-family:Hanken;font-weight:100 900;font-display:swap;src:url(fontovi/hanken-grotesk-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:Kufi;font-weight:400 700;font-display:swap;src:url(fontovi/reem-kufi-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0}
 @font-face{font-family:Kufi;font-weight:400 700;font-display:swap;src:url(fontovi/reem-kufi-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
-/* Boje su uzete s portreta: plava rešetka, ljubičasta košulja, osvijetljena cigla */
-:root{--noc:#04121a;--plava:#0b4a66;--svijetloplava:#1787b4;--sljiva:#3b1230;--sljiva2:#5e2149;--zar:#ff8a4c;--cigla:#b8391b;--svjetlo:#f7efe8;--tiho:#adc0ca;--papir:#dfe8eb;--rub:clamp(20px,4.6vw,72px)}
+/* Jedna tamna boja i jedan naglasak, za cijelu stranicu */
+:root{--noc:#07131a;--ploca:#0f1f28;--ploca2:#172b35;--crta:#29404b;--zar:#ff8a4c;--svjetlo:#f7efe8;--tiho:#a9bac2;--rub:clamp(20px,4.6vw,72px);--ugao:14px}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--noc)}
+html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--noc);color-scheme:dark}
 body{margin:0;background:var(--noc);color:var(--svjetlo);font:400 18px/1.6 Hanken,Arial,sans-serif}
-h1,h2,h3,p,blockquote,ul{margin:0;padding:0}
+h1,h2,h3,p,blockquote,ul,figure{margin:0;padding:0}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+em{font-style:normal}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--zar);outline-offset:3px}
 h1,h2,h3{font-family:Kufi,Hanken,Arial,sans-serif;font-weight:400;line-height:1.08;word-spacing:.16em;text-wrap:balance}
-.ime,.krug button{word-spacing:.16em}
-h2{font-size:clamp(36px,4.7vw,66px)}
+h2{font-size:clamp(36px,4.2vw,58px)}
 [hidden]{display:none!important}
+.skriveno{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ciklus img,.kadar img,.slike-red img,.galerija img,.hadis>img{filter:saturate(.62) brightness(.92)}
 
 .vrh{position:fixed;inset:0 0 auto;z-index:5;transition:background-color .25s;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 28px;padding:22px var(--rub)}
 .vrh a{text-decoration:none}.vrh a:hover{text-decoration:underline}
-.ime{font:500 23px/1.3 Kufi,Hanken,sans-serif}
+.ime{font:500 23px/1.3 Kufi,Hanken,sans-serif;word-spacing:.16em}
 .vrh nav{display:flex;gap:26px;font-size:17px}
+.vrh nav a[aria-current],.vrh a.ime:hover{text-decoration:underline;text-decoration-color:var(--zar);text-decoration-thickness:2px;text-underline-offset:7px}
 .pomjereno .vrh{background:var(--noc);padding-top:14px;padding-bottom:14px}
-.svijetla.pomjereno .vrh{background:var(--papir)}
-.s-pitanja.pomjereno .vrh{background:#43100a}.s-predavanja.pomjereno .vrh{background:#1b0817}
 .meni{display:none;font-weight:600}
+
+.dugmad{display:flex;flex-wrap:wrap;gap:12px}
+.dugme{display:inline-block;background:var(--zar);color:#2a0d04;border:1px solid var(--zar);border-radius:10px;font-weight:600;text-decoration:none;padding:12px 22px}
+.dugme:hover{background:var(--svjetlo);border-color:var(--svjetlo);color:var(--noc)}
+.obris{background:none;color:var(--svjetlo);border-color:#6d828c}
+.strelice{display:flex;gap:10px;margin-left:auto}
+.strelice button{width:50px;height:50px;border:1px solid var(--tiho);border-radius:50%;display:grid;place-items:center}
+.strelice button:first-child svg{transform:scaleX(-1)}
+.strelice button:hover:not(:disabled){border-color:var(--zar);color:var(--zar)}
+.strelice button:disabled{opacity:.35;cursor:default}
+.ispod{display:flex;align-items:center;gap:20px;padding:0 var(--rub)}
+.sredina{text-align:center;max-width:44em;margin:0 auto;padding:0 var(--rub)}
+.sredina p{margin:16px auto 0;max-width:30em;color:var(--tiho);font-size:19px;text-wrap:balance}
+.sredina .dugmad{justify-content:center;margin-top:26px}
 
 /* Prolaz kroz zvijezdu u portret */
 .prolaz{height:230vh}
-.scena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(circle at 67% 44%,#0f6384,var(--plava) 24%,#07293a 52%,var(--noc) 84%)}
+.scena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(circle at 67% 44%,#17323d,#0d212a 34%,var(--noc) 72%)}
 .scena canvas,.slika{position:absolute;inset:0;width:100%;height:100%}
-.slika img{position:absolute;max-width:none;top:0;right:0;height:100%}
-.slika::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--noc) 41%,#04121a00 62%)}
+.slika img{position:absolute;max-width:none;top:0;right:0;height:100%;filter:saturate(.82)}
+.slika::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--noc) 41%,#07131a00 62%)}
 .scena canvas{-webkit-mask-image:linear-gradient(90deg,#0000 24%,#000 50%),linear-gradient(#0000 7%,#000 14%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000 24%,#000 50%),linear-gradient(#0000 7%,#000 14%);mask-composite:intersect}
 .natpis{position:absolute;left:var(--rub);bottom:clamp(36px,9vh,90px);z-index:2;width:min(41vw,660px)}
 .natpis h1{font-size:clamp(56px,7.5vw,128px);line-height:1}
 .natpis p{margin:22px 0 28px;max-width:25em;font-size:19px}
-.dugme{display:inline-block;background:var(--zar);color:#2a0d04;font-weight:600;text-decoration:none;padding:13px 24px}
-.dugme:hover{background:var(--svjetlo)}
-
-/* Točak tema */
-.teme{position:relative;overflow:hidden;padding:120px var(--rub) 110px;background:radial-gradient(circle at 20% 60%,#7c2d60,var(--sljiva2) 24%,var(--sljiva) 56%,#210a1d)}
-.teme>h2{max-width:11em}
-.tocak{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:40px;align-items:center;margin-top:10px}
-.krug{position:relative;height:580px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.krug:active{cursor:grabbing}
-.krug canvas{position:absolute;left:0;top:50%;width:380px;height:380px;transform:translateY(-50%)}
-.krug button{position:absolute;left:190px;top:50%;height:48px;margin-top:-24px;padding:0 10px;transform-origin:0 50%;white-space:nowrap;font:400 clamp(25px,2.4vw,34px)/48px Kufi,Hanken,sans-serif}
-.krug button[aria-current=true]{color:var(--zar)}
-.oznaka{color:var(--zar);font-weight:600}
-.tema-ploca{position:relative;z-index:2;background:#210a1d;padding:30px 28px 28px;min-height:360px;display:flex;flex-direction:column}
-.tema-ploca h3{font-size:31px;line-height:1.16;margin-top:8px}
-.tema-ploca p{margin:14px 0 22px;color:#e6d3df}
-.tema-ploca a{margin-top:auto;align-self:flex-start;font-weight:600}
-.listaj{display:flex;gap:10px;margin-top:14px;position:relative;z-index:2}
-.listaj button{border:1px solid #c79ab6;padding:10px 20px}
-.listaj button:hover{background:var(--svjetlo);color:var(--sljiva)}
-
-/* Zajedničko za podstranice */
-.vrh nav a[aria-current],.vrh a.ime:hover{text-decoration:underline;text-decoration-color:var(--zar);text-decoration-thickness:3px;text-underline-offset:7px}
-.naslov{padding:150px var(--rub) 56px}
-.naslov h1,.spisak h1,.prati h1{font-size:clamp(50px,7vw,112px);line-height:1}
-.naslov p{margin-top:18px;max-width:32em}
-.kratka-lista{list-style:none}
-.kratka-lista a{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:18px 0;border-top:1px solid #ffffff38;text-decoration:none}
-.kratka-lista strong{font-weight:500;font-size:21px;line-height:1.3;text-wrap:balance}
-.kratka-lista span{flex:none;color:var(--tiho);font-size:16px}
-.kratka-lista a:hover strong{color:var(--zar)}
-.dalje-link{display:inline-block;margin-top:18px;font-weight:600}
-
-/* Početna */
-.videi{padding:110px 0 100px;background:linear-gradient(180deg,var(--noc),#07293a)}
-.videi-vrh{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:0 var(--rub)}
-.strelice{display:flex;gap:10px}
-.strelice button{width:52px;height:52px;border:1px solid var(--tiho);display:grid;place-items:center}
-.strelice button:first-child svg{transform:scaleX(-1)}
-.strelice button:hover:not(:disabled){background:var(--zar);border-color:var(--zar);color:#2a0d04}
-.strelice button:disabled{opacity:.35;cursor:default}
-.red-videa{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--rub);padding:36px var(--rub) 10px;scrollbar-width:none}
-.red-videa::-webkit-scrollbar{display:none}
-.red-videa a{flex:0 0 min(78vw,430px);scroll-snap-align:start;text-decoration:none}
-.red-videa img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 34%}
-.red-videa .oznaka{display:block;margin-top:16px;font-size:16px}
-.red-videa strong{display:block;font:400 27px/1.18 Kufi,Hanken,sans-serif;word-spacing:.16em;margin-top:2px;text-wrap:balance}
-.red-videa a:hover strong{color:var(--zar)}
-.videi .dalje-link{margin:26px var(--rub) 0}
-.novo{display:grid;grid-template-columns:1fr 1fr;gap:64px 7vw;align-items:start;padding:120px var(--rub);background:linear-gradient(180deg,#07293a,var(--noc))}
-.novo h2{margin-bottom:30px}
-
-/* Pitanja */
-.pitanje{border-top:1px solid #ffffff38}
-.pitanje summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;padding:18px 0;font-weight:500;font-size:21px;line-height:1.3}
-.pitanje summary::-webkit-details-marker{display:none}
-.pitanje summary::after{content:"";flex:none;width:11px;height:11px;margin:5px 5px 0 0;border:solid var(--zar);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
-.pitanje[open] summary::after{transform:translateY(5px) rotate(225deg)}
-.pitanje summary:hover{color:var(--zar)}
-.pitanje div{padding:0 44px 24px 0}
-.pitanje p+p{margin-top:.6em}.pitanje a{display:inline-block;margin-top:10px;font-weight:600}
-.s-pitanja{background:radial-gradient(circle at 12% 20%,#a8371a,#7a200f 640px,#43100a 1500px)}
-.pitanja{display:grid;grid-template-columns:4fr 7fr;gap:40px 6vw;padding:150px var(--rub) 120px;align-items:start}
-.pitanja>div:first-child{position:sticky;top:110px}
-.pitanja h1{font-size:clamp(50px,6vw,96px);line-height:1}
-.pitanja>div>p{margin:18px 0 26px;max-width:24em}
-.pitanja .pitanje summary{font:400 clamp(24px,2.3vw,32px)/1.2 Kufi,Hanken,sans-serif;word-spacing:.16em;padding:22px 0}
-.pitanja .pitanje summary::after{border-color:#ffc9a8;margin-top:9px}
-.pitanja .pitanje div{font-size:20px;max-width:36em}
-.pitanja .pitanje summary:hover{color:#ffc9a8}
 
 /* Pisma */
-.pisma{background:var(--papir);color:#0a2836;padding:110px var(--rub);display:grid;grid-template-columns:1fr 1fr;gap:40px 7vw}
-.pisma figure{margin:0}
-.pisma figure+figure{margin-top:90px}
-.pisma blockquote{font:400 clamp(26px,2.7vw,39px)/1.2 Kufi,Hanken,sans-serif;word-spacing:.16em;text-wrap:pretty}
-.pisma figcaption{margin-top:16px;font-weight:600;color:#9c2d13}
-.pisma>p{grid-column:1/-1;font-size:16px;color:#34505d}
-.traka{background:var(--noc)}
-.traka-slike{display:grid;grid-template-columns:1fr 1.38fr 1.09fr}
-.traka-slike img{width:100%;height:min(34vw,560px);object-fit:cover}
-.traka-tekst{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;padding:44px var(--rub) 70px}
+.pisma{padding:90px var(--rub) 0}
+.pisma-red{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pisma figure{background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao);padding:32px 34px 28px;display:flex;flex-direction:column}
+.pisma blockquote{font-size:21px;line-height:1.5;text-wrap:pretty}
+.pisma figcaption{margin-top:auto;padding-top:22px;font-weight:600}
+.pisma>p{margin-top:16px;font-size:16px;color:var(--tiho)}
+
+/* Ciklusi predavanja */
+.ciklusi{padding:130px 0 120px}
+.ciklus-red{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:48px var(--rub) 0}
+.ciklus{position:relative;border-radius:var(--ugao);overflow:hidden;aspect-ratio:4/5;max-height:560px;width:100%;text-decoration:none;isolation:isolate}
+.ciklus img{width:100%;height:100%;object-fit:cover;object-position:50% 34%;transition:transform .5s}
+.ciklus:hover img{transform:scale(1.03)}
+.ciklus::after{content:"";position:absolute;inset:0;background:linear-gradient(#07131a00 38%,#07131ae6 76%,var(--noc))}
+.ciklus span{position:absolute;z-index:1;inset:auto 26px 26px}
+.ciklus small{font-size:17px;font-weight:600;color:var(--zar)}
+.ciklus strong{display:block;font:400 clamp(25px,2.3vw,33px)/1.14 Kufi,Hanken,sans-serif;word-spacing:.16em;margin-top:4px;text-wrap:balance}
+
+/* Noć i arkada: svaka tema je jedan luk s kandiljem */
+.noc{position:relative;overflow:hidden;padding:100px 0 80px;background:linear-gradient(#050c17,#0a1b30 58%,var(--noc) 88%)}
+.noc>*:not(.nebo,.mjesec,.skriveno){position:relative}
+.nebo{position:absolute;inset:0;width:100%;height:100%;fill:#fdf3e2}
+.mjesec{position:absolute;right:calc(var(--rub) + 1vw);top:92px;width:clamp(64px,8vw,118px);fill:#f6e3c3;filter:drop-shadow(0 0 22px #f6e3c34d)}
+.tabovi{display:flex;flex-wrap:wrap;gap:6px 34px;padding:0 var(--rub)}
+.tabovi button{padding:4px 0;font:400 clamp(27px,2.6vw,40px)/1.2 Kufi,Hanken,sans-serif;word-spacing:.16em;color:#8195a0;text-align:left}
+.tabovi button:hover{color:var(--svjetlo)}
+.tabovi button[aria-pressed=true]{color:var(--svjetlo);text-decoration:underline;text-decoration-color:var(--zar);text-decoration-thickness:2px;text-underline-offset:.28em}
+.noc .tabovi{max-width:82vw}
+.opis-teme{padding:20px var(--rub) 0;font-size:19px;min-height:3em}
+.arkada{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--rub);padding:34px var(--rub) 0;scrollbar-width:none;border-bottom:1px solid #58504a;margin-bottom:34px}
+.arkada::-webkit-scrollbar,.slike-red::-webkit-scrollbar{display:none}
+.vrata{position:relative;flex:0 0 clamp(248px,20.5vw,310px);aspect-ratio:300/440;scroll-snap-align:start;text-decoration:none;outline-offset:-6px}
+.vrata>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.tama{fill:#0c1a26}.rub{fill:none;stroke:#b79c7c;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.6}
+.sjaj{opacity:.1;transition:opacity .45s}
+.kandilj{position:absolute;left:50%;top:2.4%;height:34%;transform:translateX(-50%)}
+.lanac{fill:none;stroke:#cdb18d;stroke-width:1.4}
+.staklo{fill:#4b3a30;stroke:#cdb18d;stroke-width:1.4;transition:fill .45s}
+.gori .sjaj{opacity:.92}.gori .staklo{fill:#ffe2b0}.gori .rub{opacity:1}
+.gori .kandilj{filter:drop-shadow(0 0 14px #ffc27a)}
+.vrata-tekst{position:absolute;inset:auto 13% 7%;height:49%;display:flex;flex-direction:column;text-align:center;align-items:center}
+.vrata-tekst strong{font:400 27px/1.12 Kufi,Hanken,sans-serif;word-spacing:.14em;text-wrap:balance}
+.vrata-tekst small{font-size:16px;line-height:1.4;margin-top:9px;color:#dcd5cd;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.vrata-tekst em{margin-top:auto;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* Pitanja */
+.pitanje{background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao);margin-bottom:12px}
+.pitanje summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:24px;padding:22px 26px;font-weight:600;font-size:20px;line-height:1.35;border-radius:var(--ugao)}
+.pitanje summary::-webkit-details-marker{display:none}
+.pitanje summary::after{content:"";flex:none;width:10px;height:10px;margin:5px 4px 0 0;border:solid var(--zar);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.pitanje[open] summary::after{transform:translateY(5px) rotate(225deg)}
+.pitanje summary:hover{background:var(--ploca2)}
+.pitanje div{padding:2px 60px 24px 26px;max-width:46em}
+.pitanje p+p{margin-top:.6em}.pitanje a{display:inline-block;margin-top:10px;font-weight:600}
+.kratko{padding:120px var(--rub);display:grid;grid-template-columns:4fr 7fr;gap:36px 6vw;align-items:start}
+.kratko .dugme{margin-top:14px}
+.pitanja{display:grid;grid-template-columns:4fr 7fr;gap:40px 6vw;padding:150px var(--rub) 110px;align-items:start}
+.pitanja>div:first-child{position:sticky;top:110px}
+.pitanja>div>p{margin:18px 0 26px;max-width:24em;color:var(--tiho)}
+
+.prati-ga{padding:20px 0 90px}
+.slike-red{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--rub);padding:48px var(--rub) 28px;scrollbar-width:none}
+.slike-red a{flex:none;scroll-snap-align:start;border-radius:var(--ugao);overflow:hidden}
+.slike-red img{height:clamp(250px,27vw,380px);width:auto;max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:50% 34%}
+
+/* Podstranice */
+.naslov{padding:150px var(--rub) 40px}
+.naslov h1,.pitanja h1{font-size:clamp(48px,6vw,92px);line-height:1}
+.naslov p{margin-top:16px;max-width:32em;color:var(--tiho)}
 
 /* Predavanja */
-.s-predavanja{background:radial-gradient(circle at 80% 0,#5e2149,var(--sljiva) 700px,#1b0817 1600px)}
-.predavanje{display:grid;grid-template-columns:1.25fr 1fr;gap:30px 5vw;align-items:end;padding:0 var(--rub) 100px}
-.predavanje:nth-of-type(even)>img{order:2}
-.predavanje:nth-of-type(even){grid-template-columns:1fr 1.25fr}
-.predavanje img{width:100%;aspect-ratio:592/430;object-fit:cover;object-position:50% 34%}
-.predavanje h2{font-size:clamp(32px,3.6vw,54px);margin-bottom:26px}
-.s-predavanja .kratka-lista span{color:#dcb9cf}
+.s-predavanja .tabovi button{font-size:clamp(22px,2.1vw,30px)}
+.videi{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:36px var(--rub) 110px}
+.video{display:flex;flex-direction:column;background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao);overflow:hidden;text-decoration:none}
+.video:hover{background:var(--ploca2)}
+.kadar{position:relative}
+.kadar img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 34%}
+.kadar::after{content:"";position:absolute;left:20px;bottom:18px;width:46px;height:46px;border-radius:50%;background:#07131ad9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cpath fill='%23f7efe8' d='M18 14v18l15-9z'/%3E%3C/svg%3E")}
+.video-tekst{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
+.video strong{font:400 25px/1.2 Kufi,Hanken,sans-serif;word-spacing:.16em;text-wrap:balance}
+.video small{font-size:16px;color:var(--tiho);margin:10px 0 22px}
+.video em{margin-top:auto;font-size:16px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 
 /* Tekstovi */
-.svijetla{background:var(--papir);color:#0a2836}
-.svijetla main :focus-visible{outline-color:var(--cigla)}
-.spisak{padding:150px var(--rub) 110px;display:grid;grid-template-columns:minmax(260px,3fr) 7fr;gap:36px 6vw}
-.spisak h1{font-size:clamp(50px,5.4vw,84px)}
-.trazi{position:sticky;top:96px;align-self:start}
-.trazi label{display:block;font-weight:600;margin:28px 0 6px}
-.trazi input{width:100%;font:inherit;color:inherit;background:#fff;border:0;padding:13px 14px;border-radius:0}
-.trazi input::placeholder{color:#546a75;opacity:1}
-.filter{display:flex;flex-direction:column;align-items:flex-start;margin-top:18px}
-.filter button{padding:6px 0}
-.filter button:hover{text-decoration:underline}
-.filter button[aria-pressed=true]{font-weight:600;color:#9c2d13}
-.red{display:block;text-decoration:none;border-top:1px solid #a9bcc4;padding:22px 0 24px}
-.red h2{font-size:clamp(24px,2.3vw,32px);line-height:1.18}
-.red p{margin:8px 0;max-width:42em;color:#34505d}
-.red span{font-weight:600;font-size:16px}
-.red:hover h2,.red:hover span{color:#9c2d13}
+.spisak{padding:0 var(--rub) 110px;display:grid;grid-template-columns:1fr minmax(240px,340px);gap:18px 30px;align-items:center}
+.filter{display:flex;flex-wrap:wrap;gap:4px;justify-self:start;background:var(--ploca);border-radius:var(--ugao);padding:6px}
+.filter button{padding:9px 18px;border-radius:9px;color:var(--tiho)}
+.filter button:hover{color:var(--svjetlo)}
+.filter button[aria-pressed=true]{background:#2b444f;color:var(--svjetlo);font-weight:600}
+.trazi label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.trazi input{width:100%;font:inherit;color:inherit;background:var(--ploca);border:1px solid #6d828c;padding:12px 18px;border-radius:var(--ugao)}
+.trazi input::placeholder{color:var(--tiho);opacity:1}
+#lista{grid-column:1/-1;display:grid;gap:12px;margin-top:12px}
+.red{display:grid;grid-template-columns:40px 1fr auto;gap:6px 24px;align-items:center;background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao);padding:20px 26px;text-decoration:none}
+.red:hover{background:var(--ploca2)}
+.hizb{fill:none;stroke:#7e929c;stroke-width:1.4}
+.cijeli .hizb{stroke:var(--zar)}
+.red strong{display:block;font:400 clamp(21px,1.8vw,25px)/1.22 Kufi,Hanken,sans-serif;word-spacing:.16em;text-wrap:balance}
+.red small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;font-size:17px;color:var(--tiho);margin-top:4px;max-width:46em}
+.red em{font-size:16px;font-weight:600;border:1px solid #6d828c;border-radius:9px;padding:7px 14px;white-space:nowrap}
+.cijeli em{border-color:var(--zar)}
 
-.clanak{padding:140px var(--rub) 90px;max-width:calc(44em + 2*var(--rub));margin:0 auto}
-.clanak h1{font-size:clamp(38px,5vw,68px);margin-top:20px}
-.podnaslov{font-size:23px;line-height:1.35;margin-top:14px;color:#9c2d13}
-.tekst{font-size:20px;line-height:1.68;margin-top:40px}
+.clanak{padding:130px var(--rub) 90px;max-width:calc(42em + 2*var(--rub));margin:0 auto}
+.natrag{color:var(--tiho)}
+.clanak h1{font-size:clamp(36px,4.4vw,60px);margin-top:18px}
+.podnaslov{font-size:22px;line-height:1.35;margin-top:14px;color:var(--zar)}
+.tekst{font-size:20px;line-height:1.7;margin-top:38px;color:#e9e3dc}
 .tekst>*+*{margin-top:1.1em}
 .tekst ol,.tekst ul{padding:0;margin-left:0;list-style:none;counter-reset:n}
-.tekst li{position:relative;padding-left:62px;margin-top:20px}
+.tekst li{position:relative;padding-left:66px;margin-top:22px}
 .tekst ol li{counter-increment:n}
-.tekst ol li::before{content:counter(n);position:absolute;left:0;top:-.08em;font:400 34px/1.15 Kufi,Hanken,sans-serif;color:#9c2d13}
+.tekst ol li::before{content:counter(n);position:absolute;left:0;top:-3px;width:44px;height:44px;display:grid;place-items:center;font:500 17px/1 Hanken,sans-serif;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='none' stroke='%23ff8a4c' stroke-width='1.3' d='M8 8h24v24H8zM20 3l17 17-17 17L3 20z'/%3E%3C/svg%3E")}
 .tekst ul li{padding-left:28px;margin-top:10px}.tekst ul li::before{content:"–";position:absolute;left:0}
-.izvor{margin-top:44px;padding-top:18px;border-top:1px solid #a9bcc4;font-size:16px;color:#34505d}
-.sljedeci{display:block;background:var(--cigla);color:#fff;text-decoration:none;padding:54px var(--rub) 60px}
-.sljedeci strong{display:block;font:400 clamp(30px,4.4vw,62px)/1.1 Kufi,Hanken,sans-serif;word-spacing:.16em;margin-top:6px;text-wrap:balance}
-.sljedeci:hover{background:#9c2d13}
+.izvor{margin-top:44px;padding-top:18px;border-top:1px solid var(--crta);font-size:16px;color:var(--tiho)}
+.sljedeci{display:block;background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao);text-decoration:none;margin:0 var(--rub) 70px;padding:38px 40px 42px}
+.sljedeci span{color:var(--tiho)}
+.sljedeci strong{display:block;font:400 clamp(27px,3.2vw,44px)/1.14 Kufi,Hanken,sans-serif;word-spacing:.16em;margin-top:6px;text-wrap:balance}
+.sljedeci:hover{background:var(--ploca2)}
 
-.racun{margin-top:44px;padding:22px 28px 30px;background:radial-gradient(circle at 78% 60%,#c4441f,#9c2d13 60%,#7a200f);color:#fff;font-variant-numeric:tabular-nums}
-.racun div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #ffffff59}
-.racun input{width:6em;font:inherit;font-weight:600;color:#3d0e05;text-align:right;background:var(--svjetlo);border:0;border-radius:0;padding:8px 11px}
-.svijetla .racun :focus-visible{outline-color:#fff}
-.racun .ukupno{display:block;border:0;padding-top:24px}
-.racun .ukupno output{display:block;font:400 clamp(52px,9vw,112px)/1.05 Kufi,Hanken,sans-serif;word-spacing:.12em;white-space:nowrap}
+.racun{margin-top:44px;padding:18px 28px 28px;background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao);font-variant-numeric:tabular-nums}
+.racun div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--crta)}
+.racun input{width:6em;font:inherit;font-weight:600;color:var(--svjetlo);text-align:right;background:var(--noc);border:1px solid #6d828c;border-radius:9px;padding:8px 12px}
+.racun .ukupno{display:block;border:0;padding-top:22px}
+.racun .ukupno output{display:block;color:var(--zar);font:400 clamp(50px,8vw,96px)/1.05 Kufi,Hanken,sans-serif;word-spacing:.12em;white-space:nowrap}
 
 /* Galerija */
-.galerija{columns:3;column-gap:14px;padding:0 var(--rub) 100px}
-.galerija button{display:block;width:100%;padding:0 0 22px;text-align:left;break-inside:avoid}
+.galerija{columns:3;column-gap:16px;padding:0 var(--rub) 90px}
+.galerija button{position:relative;display:block;width:100%;padding:0;margin-bottom:16px;text-align:left;break-inside:avoid;border-radius:var(--ugao);overflow:hidden}
 .galerija img{width:100%}
-.galerija span{display:block;margin-top:9px;font-size:17px;line-height:1.35}
-.galerija button:hover span{color:var(--zar)}
-dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#020a0ff5;color:var(--svjetlo)}
+.galerija button:hover img{filter:none}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#040b10f7;color:var(--svjetlo)}
 dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
-dialog::backdrop{background:#020a0f}
-dialog img{min-height:0;flex:0 1 auto;max-width:100%;object-fit:contain}
+dialog::backdrop{background:#040b10}
+dialog img{min-height:0;flex:0 1 auto;max-width:100%;object-fit:contain;border-radius:var(--ugao)}
 dialog div{display:flex;gap:10px}
-dialog button{border:1px solid var(--tiho);padding:9px 16px}
+dialog button{border:1px solid #6d828c;border-radius:10px;padding:9px 16px}
 dialog button:hover{background:var(--svjetlo);color:var(--noc)}
 
 /* Hadisi */
-.hadis{position:relative;min-height:100vh;padding:150px var(--rub) 42vh;overflow:hidden}
+.hadis{position:relative;min-height:92vh;padding:150px var(--rub) 40vh;overflow:hidden}
 .hadis>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-.hadis::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#04121af2,#04121acc 50%,#04121a26 80%,var(--noc))}
+.hadis::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07131af2,#07131acc 50%,#07131a40 80%,var(--noc))}
 .hadis>div{position:relative;z-index:1}
 .hadis h1{font-size:clamp(24px,2.4vw,32px);color:var(--zar);margin-bottom:18px}
 .hadis blockquote,.hadisi blockquote{font-family:Kufi,Hanken,sans-serif;word-spacing:.16em;text-wrap:pretty}
-.hadis blockquote{font-size:clamp(30px,4.4vw,64px);line-height:1.14;max-width:20em}
+.hadis blockquote{font-size:clamp(30px,4vw,58px);line-height:1.16;max-width:20em}
 .hadis p{margin-top:20px}
-.hadisi{padding:60px var(--rub) 110px}
-.hadisi figure{margin:0;padding:52px 0;border-top:1px solid #ffffff30;display:grid;grid-template-columns:7fr 3fr;gap:16px 6vw;align-items:end}
-.hadisi blockquote{font-size:clamp(25px,2.9vw,42px);line-height:1.2}
-.hadisi figcaption{color:var(--tiho)}
+.hadisi{padding:20px var(--rub) 90px;columns:2;column-gap:18px}
+.hadisi figure{break-inside:avoid;margin-bottom:18px;padding:34px 36px 30px;background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao)}
+.hadisi blockquote{font-size:clamp(23px,2vw,29px);line-height:1.28}
+.hadisi figcaption{color:var(--tiho);margin-top:20px;font-size:17px}
 
 /* Kontakt: rešetka sa zida iza njega */
-.prati{position:relative;min-height:84vh;padding:170px var(--rub) 120px;background:url(slike/resetka.svg) 50% 0/150px auto,radial-gradient(circle at 82% 60%,#22a3d4,var(--svijetloplava) 18%,var(--plava) 48%,#07293a 82%)}
-.prati::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--noc) 38%,#04121a00 82%)}
+.prati{position:relative;min-height:80vh;padding:160px var(--rub) 110px;background:url(slike/resetka.svg) 50% 0/150px auto,#1d3743}
+.prati::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--noc) 46%,#07131a99)}
 .prati>*{position:relative}
 .prati h1{font-size:clamp(38px,4.7vw,66px)}
-.prati ul{list-style:none;margin-top:44px}
-.prati li+li{margin-top:30px}
-.prati li a{font:400 clamp(36px,6.6vw,100px)/1.15 Kufi,Hanken,sans-serif;word-spacing:.16em;text-decoration:none;color:var(--zar)}
-.prati li a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
-.prati li span{display:block;max-width:27em}
+.prati ul{list-style:none;margin-top:40px;max-width:720px}
+.prati li{background:var(--ploca);border:1px solid var(--crta);border-radius:var(--ugao);padding:26px 30px 28px}
+.prati li+li{margin-top:16px}
+.prati li a{font:400 clamp(29px,3.6vw,48px)/1.2 Kufi,Hanken,sans-serif;word-spacing:.16em;text-decoration-color:var(--zar)}
+.prati li span{display:block;margin-top:10px;max-width:29em;color:var(--tiho)}
 
-footer{background:var(--noc);color:var(--tiho);padding:44px var(--rub) 36px;font-size:16px}
+footer{border-top:1px solid var(--crta);color:var(--tiho);padding:44px var(--rub) 36px;font-size:16px}
 footer div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px;color:var(--svjetlo)}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
 footer a{text-decoration:none}footer a:hover{text-decoration:underline}
@@ -222,35 +230,38 @@ footer p{max-width:62em;margin-top:26px}
  .js .meni{display:block;position:relative;z-index:2;padding:6px 0}.js .vrh .ime{position:relative;z-index:2}
  .js .vrh nav{display:none}
  .js .meni-otvoren{overflow:hidden}
- .js .meni-otvoren .vrh{color:var(--svjetlo)}
- .js .meni-otvoren .vrh nav{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:4px;position:fixed;inset:0;padding:80px var(--rub) 40px;overflow-y:auto;background:url(slike/resetka.svg) 50% 0/110px auto,linear-gradient(160deg,var(--noc) 25%,var(--plava))}
+ .js .meni-otvoren .vrh nav{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:4px;position:fixed;inset:0;padding:80px var(--rub) 40px;overflow-y:auto;background:var(--noc)}
  .js .meni-otvoren .vrh nav a{font:400 clamp(34px,10.500vw,48px)/1.35 Kufi,Hanken,sans-serif}
- .scena{background:radial-gradient(circle at 50% 43%,#0f6384,var(--plava) 24%,#07293a 56%,var(--noc) 88%)}
- .slika::after{background:linear-gradient(180deg,#04121ab3,#04121a00 20%,#04121a00 56%,#04121ae0 78%,var(--noc))}
- .scena canvas{-webkit-mask-image:linear-gradient(#0000 6%,#000 16%,#000 56%,#0000 72%);mask-image:linear-gradient(#0000 6%,#000 16%,#000 56%,#0000 72%);-webkit-mask-composite:source-over;mask-composite:add}
+ .scena{background:radial-gradient(circle at 50% 43%,#17323d,#0d212a 36%,var(--noc) 76%)}
+ .slika::after{background:linear-gradient(180deg,#07131ab3,#07131a00 20%,#07131a00 54%,#07131ae0 74%,var(--noc) 88%)}
+ .scena canvas{-webkit-mask-image:linear-gradient(#0000 6%,#000 16%,#000 52%,#0000 68%);mask-image:linear-gradient(#0000 6%,#000 16%,#000 52%,#0000 68%);-webkit-mask-composite:source-over;mask-composite:add}
  .natpis{bottom:24px;width:auto;right:var(--rub)}
  .natpis h1{font-size:clamp(44px,13.4vw,68px)}
  .natpis p{margin:12px 0 16px;font-size:17px;line-height:1.45}
- .teme,.novo{padding-top:80px;padding-bottom:76px}
- .tocak,.novo,.spisak,.pitanja,.pisma,.predavanje,.predavanje:nth-of-type(even),.hadisi figure{grid-template-columns:minmax(0,1fr)}
- .tocak{gap:0}
- .krug{height:400px;margin:0 calc(-1*var(--rub))}
- .krug canvas{width:270px;height:270px;left:-135px}
- .krug button{left:0}
- .tema-ploca{min-height:320px;padding:24px 22px}
- .naslov{padding:120px var(--rub) 34px}
- .predavanje{padding-bottom:68px;gap:22px}.predavanje:nth-of-type(even)>img{order:0}
- .traka-slike{grid-template-columns:1fr 1fr}.traka-slike a:first-child{grid-column:1/-1}
- .traka-slike img{height:46vw}.traka-slike a:first-child img{height:92vw}
- .spisak{padding:120px var(--rub) 70px}.trazi{position:static}
- .filter{flex-flow:row wrap;gap:2px 20px}
- .clanak{padding-top:118px;padding-bottom:64px}.tekst{font-size:18px;margin-top:28px}.tekst li{padding-left:46px}.tekst ol li::before{font-size:28px}
- .videi{padding:76px 0 70px}.strelice button{width:46px;height:46px}.red-videa strong{font-size:24px}
- .pitanja{padding:116px var(--rub) 76px}.pitanja>div:first-child{position:static}.pitanje div{padding-right:20px}
- .pisma{padding-top:76px;padding-bottom:70px}.pisma figure+figure{margin-top:14px}
- .galerija{columns:2;column-gap:10px;padding-bottom:70px}.galerija span{font-size:16px}
- .hadis{padding-top:120px}.hadisi{padding:20px var(--rub) 60px}.hadisi figure{padding:36px 0}
- .prati{padding-top:130px;background-size:110px auto,auto}
- .prati::before{background:linear-gradient(180deg,#04121ae0 55%,#04121a73)}
+ .dugmad{gap:10px}.dugme{padding:11px 16px}
+ .sredina p,.opis-teme{font-size:17px}
+ .pisma{padding:56px 0 0}.pisma-red{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--rub);padding:0 var(--rub);scrollbar-width:none}
+ .pisma figure{flex:0 0 84%;scroll-snap-align:start;padding:24px 22px}.pisma blockquote{font-size:18px}.pisma>p{padding:0 var(--rub)}
+ .ciklusi{padding:88px 0 76px}
+ .ciklus-red{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--rub);padding-top:32px;scrollbar-width:none}
+ .ciklus{flex:0 0 78%;scroll-snap-align:start}.ciklus span{inset:auto 20px 22px}
+ .noc{padding:72px 0 64px}.mjesec{top:64px;right:var(--rub);width:56px}
+ .noc .tabovi{max-width:none;padding-right:calc(var(--rub) + 64px)}.tabovi{gap:2px 22px}
+ .arkada{scroll-snap-type:x mandatory;padding-top:22px}.vrata{flex-basis:min(74vw,290px)}
+ .kratko,.pitanja,.spisak{grid-template-columns:minmax(0,1fr)}
+ .kratko{padding-top:80px;padding-bottom:84px}
+ .pitanje summary{padding:18px;font-size:18px;gap:16px}.pitanje div{padding:0 20px 20px 18px}
+ .slike-red{gap:12px;padding-top:34px}
+ .naslov{padding:116px var(--rub) 28px}
+ .pitanja{padding:116px var(--rub) 76px}.pitanja>div:first-child{position:static}
+ .videi{grid-template-columns:minmax(0,1fr);gap:14px;padding:26px var(--rub) 76px}
+ .spisak{padding-bottom:76px;gap:14px}.filter{justify-self:stretch}.filter button{padding:8px 13px}
+ .red{grid-template-columns:30px 1fr;gap:12px 16px;padding:18px;align-items:start}.hizb{width:30px;height:30px}.red small{-webkit-line-clamp:2}.red em{grid-column:2;justify-self:start}
+ .clanak{padding-top:112px;padding-bottom:60px}.tekst{font-size:18px;margin-top:28px}.tekst li{padding-left:54px}.tekst ol li::before{width:38px;height:38px;font-size:16px}
+ .sljedeci{margin-bottom:56px;padding:26px 24px 30px}.racun{padding:10px 20px 24px}
+ .galerija{columns:2;column-gap:10px}.galerija button{margin-bottom:10px}
+ .hadis{padding-top:116px}.hadisi{columns:1;padding-bottom:60px}.hadisi figure{padding:26px 22px 24px}
+ .prati{padding-top:120px;background-size:110px auto}.prati::before{background:linear-gradient(180deg,var(--noc) 45%,#07131a99)}
+ .prati li{padding:20px 20px 22px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prolaz{height:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prolaz{height:auto}.ciklus img,.sjaj,.staklo{transition:none}}

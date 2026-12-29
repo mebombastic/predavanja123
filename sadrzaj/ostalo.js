@@ -3,7 +3,7 @@ exports.IG = "https://www.instagram.com/pezic_elvedin/";
 
 // NOVI VIDEO: dodaj ga pod predavanje iz kojeg je, ili dodaj novo predavanje. "link" je link na video, "slika" slika za red na početnoj.
 exports.predavanja = [
-  { naziv:"Deset savjeta muslimanu sadašnjice", slika:"plava.jpg", alt:"Dr. Elvedin Pezić u plavoj košulji govori iz fotelje",
+  { naziv:"Deset savjeta muslimanu sadašnjice", slika:"plava-2.jpg", alt:"Dr. Elvedin Pezić u plavoj košulji govori iz fotelje",
     videi:[{t:"Iman je najskuplja stvar koju imaš", slika:"plava-2.jpg"},{t:"Biti vjernik ne znači odreći se dunjaluka: pazi na svoj rejting", slika:"plava.jpg"}] },
   { naziv:"Vjernik u ogledalu Kur'ana", slika:"predavanje.jpg", alt:"Dr. Elvedin Pezić drži predavanje ispred crvene zavjese",
     videi:[{t:"„Ne klanjam, ali sam bolji od onih što klanjaju“", slika:"predavanje.jpg"},{t:"Zbog roštilja i utakmice ljudi ostavljaju namaz", slika:"govor.jpg"}] },

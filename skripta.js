@@ -40,7 +40,7 @@ function crtajProlaz(t){
   c.clearRect(0,0,w,h);
   if(vidi>0){
     const sjaj = c.createRadialGradient(x,y,otvor,x,y,otvor*2.1+1);
-    sjaj.addColorStop(0,`rgba(255,138,76,${.5*vidi*ulaz})`); sjaj.addColorStop(.4,`rgba(255,120,70,${.14*vidi*ulaz})`); sjaj.addColorStop(1,"rgba(255,120,70,0)");
+    sjaj.addColorStop(0,`rgba(255,138,76,${.3*vidi*ulaz})`); sjaj.addColorStop(.4,`rgba(255,120,70,${.08*vidi*ulaz})`); sjaj.addColorStop(1,"rgba(255,120,70,0)");
     c.fillStyle = sjaj; c.beginPath(); c.rect(0,0,w,h); c.arc(x,y,Math.max(0,otvor),0,TAU,true); c.fill();
     // {12/4} dodiruje otvor tačno na pola poluprečnika
     for(const [r,k,a,l] of [[1,4,.95,1.4],[1.155,4,.5,1],[1.155,3,.4,1],[1.55,4,.38,1],[1.55,3,.3,1],[2.2,4,.2,1],[2.2,3,.16,1],[3.1,4,.1,1]]){
@@ -52,62 +52,20 @@ function crtajProlaz(t){
   return ulaz < 1;
 }
 
-/* 2. Točak tema */
-let krug, T, N, dugmad = [], cilj = 3, mjesto = 3, birano = -1, vuce = null, vuceno = false;
-const razlika = (i,m) => { const d = ((i-m)%N+N)%N; return d>N/2 ? d-N : d; };
-function idi(m){ cilj = m; pokaziTemu(((Math.round(m)%N)+N)%N); if(mirno) mjesto = cilj; trazi(); }
-function pokaziTemu(i){
-  if(i===birano) return; birano = i; const o = TEME[i], l = $("#tema-link");
-  $("#tema-vrsta").textContent = o.v; $("#tema-naslov").textContent = o.n; $("#tema-tekst").textContent = o.u;
-  l.href = o.p && window.PREGLED ? "#"+o.l : o.l; l.textContent = o.p ? "Pročitaj cijeli tekst" : "Nastavak na Facebooku";
-  if(o.p) l.removeAttribute("target"); else { l.target = "_blank"; l.rel = "noopener"; }
-  dugmad.forEach((b,j) => b.setAttribute("aria-current", j===i));
-}
-function crtajTocak(){
-  mjesto += (cilj-mjesto)*.14; if(Math.abs(cilj-mjesto)<.002) mjesto = cilj;
-  const uski = innerWidth<=860, R = uski ? 152 : 214;
-  dugmad.forEach((b,i) => {
-    const d = razlika(i,mjesto), a = Math.abs(d);
-    b.style.transform = `rotate(${d*13}deg) translateX(${R}px)`;
-    b.style.opacity = stegni(1.08-a*.24); b.style.visibility = a>(uski?3.3:4.2) ? "hidden" : "visible";
-  });
-  const {c,w} = T, s = w/2, r = s*.96, i = Math.max(0,birano);
-  c.clearRect(0,0,w,w); c.lineWidth = 1;
-  // svaka tema ima svoju zvijezdu
-  const n = 6+(i%5)*2, k = Math.max(2,Math.floor(n/2)-1), kut = mjesto*13*Math.PI/180;
-  zvijezda(c,s,s,r,28,9,-kut,"rgba(247,220,235,.2)");
-  zvijezda(c,s,s,r*.76,n,k,-kut,"rgba(247,220,235,.8)");
-  zvijezda(c,s,s,r*.76,n,k-1,-kut,"rgba(247,220,235,.42)");
-  zvijezda(c,s,s,r*.4,n,k,kut,"rgba(255,138,76,.95)");
-  c.strokeStyle = "rgba(247,220,235,.4)"; for(const q of [r,r*.76]){ c.beginPath(); c.arc(s,s,q,0,TAU); c.stroke(); }
-  return mjesto !== cilj;
-}
-addEventListener("pointermove", e => { if(!vuce) return;
-  const d = e.pointerType==="touch" ? e.clientX-vuce.x : e.clientY-vuce.y;
-  if(Math.abs(d)>8) vuceno = true;
-  if(vuceno) idi(vuce.m-d/52);
-});
-for(const v of ["pointerup","pointercancel"]) addEventListener(v, () => { if(vuce && vuceno) idi(Math.round(cilj)); vuce = null; });
-
 /* Crta se samo kad se nešto mijenja */
 let zakazano = false;
 function trazi(){ if(!zakazano && prolaz){ zakazano = true; requestAnimationFrame(kadar); } }
-function kadar(t){ zakazano = false; if(!prolaz) return; const a = crtajProlaz(t), b = crtajTocak(); if(a||b) trazi(); }
+function kadar(t){ zakazano = false; if(!prolaz) return; if(crtajProlaz(t)) trazi(); }
 addEventListener("scroll", trazi, {passive:true});
-addEventListener("resize", () => { if(prolaz){ P.mjeri(); T.mjeri(); trazi(); } });
+addEventListener("resize", () => { if(prolaz){ P.mjeri(); trazi(); } });
 
 function pocetna(){
   prolaz = $("#prolaz"); if(!prolaz) return;
   P = platno($("#zvijezda")); slika = $("#slika"); foto = $("#slika img"); pocetak = performance.now();
-  krug = $("#krug"); T = platno($("#krug canvas")); N = TEME.length; birano = -1; mjesto = cilj;
-  dugmad = TEME.map((o,i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = o.k; b.onclick = () => { if(!vuceno) idi(cilj+razlika(i,cilj)); }; krug.append(b); return b; });
-  krug.onpointerdown = e => { vuceno = false; vuce = {x:e.clientX,y:e.clientY,m:cilj}; };
-  $("#naprijed").onclick = () => idi(Math.round(cilj)+1);
-  $("#nazad").onclick = () => idi(Math.round(cilj)-1);
-  idi(cilj);
+  trazi();
 }
 
-/* 3. Pretraga tekstova */
+/* 2. Pretraga tekstova */
 function tekstovi(){
   const upit = $("#upit"); if(!upit) return;
   const redovi = [...document.querySelectorAll(".red")].map(d => ({d, trag:norm(d.textContent+" "+d.dataset.trag+" "+d.dataset.tema)}));
@@ -121,7 +79,7 @@ function tekstovi(){
   dugm.forEach(b => b.onclick = () => { tema = b.dataset.tema; dugm.forEach(x => x.setAttribute("aria-pressed", x===b)); filtriraj(); });
 }
 
-/* 4. Galerija */
+/* 3. Galerija */
 function galerija(){
   const d = $("#uvecano"); if(!d) return;
   const sve = [...document.querySelectorAll(".galerija button")]; let i = 0;
@@ -132,7 +90,7 @@ function galerija(){
   d.onkeydown = e => { if(e.key==="ArrowRight") pokazi(i+1); if(e.key==="ArrowLeft") pokazi(i-1); };
 }
 
-/* 5. Račun za cigarete */
+/* 4. Račun za cigarete */
 function racun(){
   if(!$("#cijena")) return;
   const km = n => { const [c,d] = n.toFixed(2).split("."); return c.replace(/\B(?=(\d{3})+$)/g,".") + (d==="00"?"":","+d) + " KM"; };
@@ -140,16 +98,40 @@ function racun(){
   $("#cijena").oninput = $("#kutija").oninput = () => { const mj = broj("#cijena")*broj("#kutija")*30; $("#mjesec").textContent = km(mj); $("#godina").textContent = km(mj*12); };
 }
 
-/* 6. Red videa, strelice */
-function redVidea(){
-  const red = $("#red-videa"); if(!red) return;
-  const d = [...document.querySelectorAll(".strelice button")];
-  const stanje = () => { d[0].disabled = red.scrollLeft < 8; d[1].disabled = red.scrollLeft > red.scrollWidth-red.clientWidth-8; };
-  d.forEach(b => b.onclick = () => red.scrollBy({left:+b.dataset.s*(red.firstElementChild.offsetWidth+20), behavior:mirno?"auto":"smooth"}));
-  red.onscroll = stanje; stanje();
+/* 5. Tabovi, redovi koji se listaju i kandilji */
+function redovi(){
+  document.querySelectorAll(".strelice").forEach(s => {
+    const red = $("#"+s.dataset.za), d = [...s.children];
+    red.stanje = () => { const kraj = red.scrollWidth-red.clientWidth; s.hidden = kraj < 8; d[0].disabled = red.scrollLeft < 8; d[1].disabled = red.scrollLeft > kraj-8; upali(red); };
+    d.forEach(b => b.onclick = () => red.scrollBy({left:+b.dataset.s*[...red.children].find(x => !x.hidden).offsetWidth, behavior:mirno?"auto":"smooth"}));
+    red.onscroll = red.stanje;
+  });
+  document.querySelectorAll(".tabovi").forEach(t => {
+    const red = $("#"+t.dataset.za), opis = $("#opis-teme"), d = [...t.children];
+    const biraj = b => {
+      d.forEach(x => x.setAttribute("aria-pressed", x===b));
+      for(const x of red.children) x.hidden = b.dataset.tema && x.dataset.tema !== b.dataset.tema;
+      if(opis) opis.textContent = JSON.parse(opis.dataset.opisi)[b.dataset.tema] || "";
+      red.scrollLeft = 0; if(red.stanje) red.stanje();
+    };
+    d.forEach(b => b.onclick = () => biraj(b)); biraj(d[0]);
+  });
+  document.querySelectorAll(".strelice").forEach(s => $("#"+s.dataset.za).stanje());
+  document.querySelectorAll(".vrata").forEach(v => v.onpointerenter = v.onfocus = () => svijetli(v));
 }
+// Gori kandilj na vratima koja su najbliže sredini ekrana, ili na onima preko kojih je miš
+const svijetli = v => { for(const x of v.parentNode.children) x.classList.toggle("gori", x===v); };
+function upali(red){
+  if(red.id !== "arkada") return;
+  const v = [...red.children].filter(x => !x.hidden), cilj = innerWidth/2, kraj = red.scrollWidth-red.clientWidth;
+  if(red.scrollLeft < 8) return svijetli(v[0]);
+  if(red.scrollLeft > kraj-8) return svijetli(v[v.length-1]);
+  const od = x => { const o = x.getBoundingClientRect(); return Math.abs(o.left+o.width/2-cilj); };
+  svijetli(v.reduce((a,b) => od(b) < od(a) ? b : a));
+}
+addEventListener("resize", () => document.querySelectorAll(".strelice").forEach(s => $("#"+s.dataset.za).stanje()));
 
-/* 7. Zaglavlje i meni na telefonu */
+/* 6. Zaglavlje i meni na telefonu */
 const naVrhu = () => document.body.classList.toggle("pomjereno", scrollY > 30);
 function meni(otvoren){ document.body.classList.toggle("meni-otvoren", otvoren); const b = $(".meni"); b.setAttribute("aria-expanded", otvoren); b.textContent = otvoren ? "Zatvori" : "Meni"; }
 addEventListener("scroll", naVrhu, {passive:true});
@@ -157,5 +139,5 @@ addEventListener("keydown", e => { if(e.key==="Escape" && document.body.classLis
 matchMedia("(min-width: 861px)").addEventListener("change", () => meni(false));
 document.documentElement.classList.add("js");
 
-function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); galerija(); racun(); redVidea(); }
+function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); galerija(); racun(); redovi(); }
 if(!window.PREGLED) pokreni();
