@@ -1,19 +1,22 @@
 // Pravi sve stranice iz foldera "sadrzaj".  Pokretanje: node izgradi.js
 // node izgradi.js pregled <fajl>  pravi i jedan fajl u kojem rade sve stranice (za slanje na pregled)
 const fs = require("fs"), path = require("path");
-const T = require("./sadrzaj/tekstovi.js"), { FB, IG, predavanja, galerija, hadisi } = require("./sadrzaj/ostalo.js");
+const T = require("./sadrzaj/tekstovi.js"), { FB, IG, predavanja, galerija, hadisi, pitanja, pisma } = require("./sadrzaj/ostalo.js");
 const e = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const van = 'target="_blank" rel="noopener"';
 const url = t => t.tijelo ? `tekst-${t.slug}.html` : (t.link || FB);
 const a = t => `href="${url(t)}"${t.tijelo ? "" : " "+van}`;
-const MENI = [["predavanja.html","Predavanja"],["tekstovi.html","Tekstovi"],["galerija.html","Galerija"],["hadisi.html","Hadisi"],["kontakt.html","Kontakt"]];
+const MENI = [["predavanja.html","Predavanja"],["tekstovi.html","Tekstovi"],["pitanja.html","Pitanja"],["galerija.html","Galerija"],["hadisi.html","Hadisi"],["kontakt.html","Kontakt"]];
 const VELICINE = Object.fromEntries(galerija.map(g => [g.slika,[g.w,g.h]]));
-const img = (s, alt, x="") => { const [w,h] = VELICINE[s] || [904,602]; return `<img src="slike/${s}" width="${w}" height="${h}" alt="${e(alt)}"${x}>`; };
+const img = (s, alt, x="") => { const [w,h] = VELICINE[s] || [1184,652]; return `<img src="slike/${s}" width="${w}" height="${h}" alt="${e(alt)}"${x}>`; };
 const LAZY = ' loading="lazy"';
 
+const STRELICA = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const pitanje = q => `<details class="pitanje"><summary>${e(q.p)}</summary><div>${q.o.map(x => `<p>${e(x)}</p>`).join("")}${q.tekst ? `<a href="tekst-${q.tekst}.html">Cijeli tekst</a>` : q.video !== undefined ? `<p>Odgovor je u kratkom videu.</p><a href="${q.video||FB}" ${van}>Potraži na njegovom Facebooku</a>` : ""}</div></details>`;
 const zaglavlje = f => `<header class="vrh">
   <a class="ime" href="index.html"${f==="index.html"?' aria-current="page"':""}>dr. Elvedin Pezić</a>
-  <nav aria-label="Glavni meni">${MENI.map(([u,n]) => `<a href="${u}"${u===f||(u==="tekstovi.html"&&f.startsWith("tekst-"))?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
+  <button type="button" class="meni" aria-expanded="false" aria-controls="meni">Meni</button>
+  <nav id="meni" aria-label="Glavni meni">${MENI.map(([u,n]) => `<a href="${u}"${u===f||(u==="tekstovi.html"&&f.startsWith("tekst-"))?' aria-current="page"':""}>${n}</a>`).join("")}</nav>
 </header>`;
 const podnozje = `<footer>
   <div><a class="ime" href="index.html">dr. Elvedin Pezić</a><nav aria-label="Meni u podnožju">${MENI.map(([u,n]) => `<a href="${u}">${n}</a>`).join("")}<a href="${FB}" ${van}>Facebook</a><a href="${IG}" ${van}>Instagram</a></nav></div>
@@ -24,7 +27,7 @@ const stranice = {};
 const dodaj = (f, naslov, opis, klasa, main) => stranice[f] = { naslov, opis, klasa, tijelo:`${zaglavlje(f)}\n<main>\n${main}\n</main>\n${podnozje}` };
 
 /* Početna */
-const puni = T.filter(t => t.tijelo), prvo = predavanja[0];
+const puni = T.filter(t => t.tijelo);
 dodaj("index.html","Dr. Elvedin Pezić","Predavanja, odgovori i tekstovi dr. Elvedina Pezića.","pocetna",`<section class="prolaz" id="prolaz">
   <div class="scena">
     <div class="slika" id="slika"><img src="slike/portret.jpg" width="1198" height="1800" alt="Dr. Elvedin Pezić se smije za drvenim stolom, u ljubičastoj košulji i crnoj beretki"></div>
@@ -36,13 +39,10 @@ dodaj("index.html","Dr. Elvedin Pezić","Predavanja, odgovori i tekstovi dr. Elv
     </div>
   </div>
 </section>
-<section class="novo">
-  <a class="novo-video" href="predavanja.html">${img(prvo.slika,prvo.alt,LAZY)}<span class="oznaka">${e(prvo.naziv)}</span><strong>${e(prvo.videi[0].t)}</strong></a>
-  <div>
-    <h2>Novi tekstovi</h2>
-    <ul class="kratka-lista">${puni.slice(0,4).map(t => `<li><a ${a(t)}><strong>${e(t.naslov)}</strong><span>${e(t.tema)}</span></a></li>`).join("")}</ul>
-    <a class="dalje-link" href="tekstovi.html">Svi tekstovi</a>
-  </div>
+<section class="videi">
+  <div class="videi-vrh"><h2>Novi videi</h2><div class="strelice"><button type="button" data-s="-1" aria-label="Prethodni videi">${STRELICA}</button><button type="button" data-s="1" aria-label="Sljedeći videi">${STRELICA}</button></div></div>
+  <div class="red-videa" id="red-videa" tabindex="0" role="group" aria-label="Novi videi">${predavanja.flatMap(p => p.videi.map(v => `<a href="${v.link||FB}" ${van}>${img(v.slika,"",LAZY)}<span class="oznaka">${e(p.naziv)}</span><strong>${e(v.t)}</strong></a>`)).join("")}</div>
+  <a class="dalje-link" href="predavanja.html">Sva predavanja</a>
 </section>
 <section class="teme" id="teme">
   <h2>Okreni točak i izaberi temu</h2>
@@ -53,6 +53,22 @@ dodaj("index.html","Dr. Elvedin Pezić","Predavanja, odgovori i tekstovi dr. Elv
       <div class="listaj"><button type="button" id="nazad">Prethodna</button><button type="button" id="naprijed">Sljedeća</button></div>
     </div>
   </div>
+</section>
+<section class="novo">
+  <div>
+    <h2>Novi tekstovi</h2>
+    <ul class="kratka-lista">${puni.slice(0,4).map(t => `<li><a ${a(t)}><strong>${e(t.naslov)}</strong><span>${e(t.tema)}</span></a></li>`).join("")}</ul>
+    <a class="dalje-link" href="tekstovi.html">Svi tekstovi</a>
+  </div>
+  <div>
+    <h2>Kratki odgovori</h2>
+    ${pitanja.slice(0,4).map(pitanje).join("")}
+    <a class="dalje-link" href="pitanja.html">Sva pitanja</a>
+  </div>
+</section>
+<section class="pisma" aria-label="Pisma slušalaca">
+  ${pisma.map(p => `<figure><blockquote>„${e(p.t)}“</blockquote><figcaption>${e(p.ko)}</figcaption></figure>`).join("")}
+  <p>Iz pisama koja je objavio na svojoj stranici. Pravopis je dotjeran.</p>
 </section>
 <section class="traka">
   <div class="traka-slike">${galerija.slice(1,4).map(g => `<a href="galerija.html">${img(g.slika,g.opis,LAZY)}</a>`).join("")}</div>
@@ -99,6 +115,9 @@ puni.forEach((t,i) => {
 <a class="sljedeci" ${a(s)}><span>Sljedeći tekst</span><strong>${e(s.naslov)}</strong></a>`);
 });
 
+/* Pitanja */
+dodaj("pitanja.html","Pitanja","Pitanja o vjeri i odgovori iz objava dr. Elvedina Pezića.","s-pitanja",`<div class="pitanja"><div><h1>Pitanja</h1><p>Odgovori su njegove riječi, prenesene iz objava. Pitanja su sastavljena prema tim objavama. Ako nema tvog pitanja, piši mu.</p><a class="dugme" href="kontakt.html">Pošalji pitanje</a></div><div>${pitanja.map(pitanje).join("")}</div></div>`);
+
 /* Galerija */
 dodaj("galerija.html","Galerija","Slike dr. Elvedina Pezića.","s-galerija",`<div class="naslov"><h1>Galerija</h1></div>
 <div class="galerija">${galerija.map((g,i) => `<button type="button" data-i="${i}">${img(g.slika,g.opis,i>2?LAZY:"")}<span>${e(g.opis)}</span></button>`).join("")}</div>
@@ -144,7 +163,7 @@ console.log(Object.keys(stranice).length, "stranica");
 
 if (process.argv[2] === "pregled") {
   const b = p => fs.readFileSync(path.join(__dirname,p)).toString("base64");
-  const css = fs.readFileSync(path.join(__dirname,"stil.css"),"utf8").replace(/url\((fontovi\/[^)]+)\)/g,(_,p)=>`url(data:font/woff2;base64,${b(p)})`).replace("url(slike/resetka.svg)",()=>`url(data:image/svg+xml;base64,${b("slike/resetka.svg")})`);
+  const css = fs.readFileSync(path.join(__dirname,"stil.css"),"utf8").replace(/url\((fontovi\/[^)]+)\)/g,(_,p)=>`url(data:font/woff2;base64,${b(p)})`).replaceAll("url(slike/resetka.svg)",()=>`url(data:image/svg+xml;base64,${b("slike/resetka.svg")})`);
   const slike = {}, sve = Object.values(stranice).map(s=>s.tijelo).join("");
   for (const m of sve.matchAll(/src="(slike\/[^"]+)"/g)) slike[m[1]] = "data:image/jpeg;base64,"+b(m[1]);
   const S = Object.fromEntries(Object.entries(stranice).map(([f,s]) => [f,{n:puniNaslov(f,s),k:s.klasa,t:s.tijelo}]));

@@ -140,5 +140,22 @@ function racun(){
   $("#cijena").oninput = $("#kutija").oninput = () => { const mj = broj("#cijena")*broj("#kutija")*30; $("#mjesec").textContent = km(mj); $("#godina").textContent = km(mj*12); };
 }
 
-function pokreni(){ pocetna(); tekstovi(); galerija(); racun(); }
+/* 6. Red videa, strelice */
+function redVidea(){
+  const red = $("#red-videa"); if(!red) return;
+  const d = [...document.querySelectorAll(".strelice button")];
+  const stanje = () => { d[0].disabled = red.scrollLeft < 8; d[1].disabled = red.scrollLeft > red.scrollWidth-red.clientWidth-8; };
+  d.forEach(b => b.onclick = () => red.scrollBy({left:+b.dataset.s*(red.firstElementChild.offsetWidth+20), behavior:mirno?"auto":"smooth"}));
+  red.onscroll = stanje; stanje();
+}
+
+/* 7. Zaglavlje i meni na telefonu */
+const naVrhu = () => document.body.classList.toggle("pomjereno", scrollY > 30);
+function meni(otvoren){ document.body.classList.toggle("meni-otvoren", otvoren); const b = $(".meni"); b.setAttribute("aria-expanded", otvoren); b.textContent = otvoren ? "Zatvori" : "Meni"; }
+addEventListener("scroll", naVrhu, {passive:true});
+addEventListener("keydown", e => { if(e.key==="Escape" && document.body.classList.contains("meni-otvoren")){ meni(false); $(".meni").focus(); } });
+matchMedia("(min-width: 861px)").addEventListener("change", () => meni(false));
+document.documentElement.classList.add("js");
+
+function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); galerija(); racun(); redVidea(); }
 if(!window.PREGLED) pokreni();
