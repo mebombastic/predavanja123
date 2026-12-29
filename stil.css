@@ -71,20 +71,26 @@ h2{font-size:clamp(36px,4.2vw,58px)}
 .ciklus small{font-size:17px;font-weight:600;color:var(--zar)}
 .ciklus strong{display:block;font:400 clamp(25px,2.3vw,33px)/1.14 Kufi,Hanken,sans-serif;word-spacing:.16em;margin-top:4px;text-wrap:balance}
 
-/* Noć i arkada: svaka tema je jedan luk s kandiljem */
-.noc{position:relative;overflow:hidden;padding:100px 0 80px;background:linear-gradient(#050c17,#0a1b30 58%,var(--noc) 88%)}
-.noc>*:not(.nebo,.mjesec,.skriveno){position:relative}
+/* Noć: polumjesec sa zvijezdom koja se okreće, i luk s kandiljem */
+.noc{position:relative;overflow:hidden;padding:110px var(--rub) 90px;background:linear-gradient(#050c17,#0a1b30 58%,var(--noc) 96%)}
+.noc>*:not(.nebo,.skriveno){position:relative}
 .nebo{position:absolute;inset:0;width:100%;height:100%;fill:#fdf3e2}
-.mjesec{position:absolute;right:calc(var(--rub) + 1vw);top:92px;width:clamp(64px,8vw,118px);fill:#f6e3c3;filter:drop-shadow(0 0 22px #f6e3c34d)}
+.tocak{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px 5vw;align-items:center;margin-top:20px}
+.krug{position:relative;height:640px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;--d:clamp(340px,33vw,480px)}
+.krug:active{cursor:grabbing}
+.krug canvas{position:absolute;left:0;top:50%;width:var(--d);height:var(--d);transform:translateY(-50%);filter:drop-shadow(0 0 26px #f6d9a833)}
+.krug button{position:absolute;left:calc(var(--d)/2);top:50%;height:48px;margin-top:-24px;padding:0 10px;transform-origin:0 50%;white-space:nowrap;font:400 clamp(26px,2.5vw,36px)/48px Kufi,Hanken,sans-serif;word-spacing:.16em}
+.krug button[aria-current=true]{color:var(--zar)}
+.listaj{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:22px}
+.listaj button{width:50px;height:50px;border:1px solid var(--tiho);border-radius:50%;display:grid;place-items:center}
+.listaj button:first-child svg{transform:scaleX(-1)}
+.listaj button:hover{border-color:var(--zar);color:var(--zar)}
 .tabovi{display:flex;flex-wrap:wrap;gap:6px 34px;padding:0 var(--rub)}
 .tabovi button{padding:4px 0;font:400 clamp(27px,2.6vw,40px)/1.2 Kufi,Hanken,sans-serif;word-spacing:.16em;color:#8195a0;text-align:left}
 .tabovi button:hover{color:var(--svjetlo)}
 .tabovi button[aria-pressed=true]{color:var(--svjetlo);text-decoration:underline;text-decoration-color:var(--zar);text-decoration-thickness:2px;text-underline-offset:.28em}
-.noc .tabovi{max-width:82vw}
-.opis-teme{padding:20px var(--rub) 0;font-size:19px;min-height:3em}
-.arkada{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--rub);padding:34px var(--rub) 0;scrollbar-width:none;border-bottom:1px solid #58504a;margin-bottom:34px}
-.arkada::-webkit-scrollbar,.slike-red::-webkit-scrollbar{display:none}
-.vrata{position:relative;flex:0 0 clamp(248px,20.5vw,310px);aspect-ratio:300/440;scroll-snap-align:start;text-decoration:none;outline-offset:-6px}
+.slike-red::-webkit-scrollbar{display:none}
+.vrata{display:block;position:relative;aspect-ratio:300/440;text-decoration:none;outline-offset:4px}
 .vrata>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
 .tama{fill:#0c1a26}.rub{fill:none;stroke:#b79c7c;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.6}
 .sjaj{opacity:.1;transition:opacity .45s}
@@ -94,7 +100,7 @@ h2{font-size:clamp(36px,4.2vw,58px)}
 .gori .sjaj{opacity:.92}.gori .staklo{fill:#ffe2b0}.gori .rub{opacity:1}
 .gori .kandilj{filter:drop-shadow(0 0 14px #ffc27a)}
 .vrata-tekst{position:absolute;inset:auto 13% 7%;height:49%;display:flex;flex-direction:column;text-align:center;align-items:center}
-.vrata-tekst strong{font:400 27px/1.12 Kufi,Hanken,sans-serif;word-spacing:.14em;text-wrap:balance}
+.vrata-tekst strong{font:400 30px/1.12 Kufi,Hanken,sans-serif;word-spacing:.14em;text-wrap:balance}
 .vrata-tekst small{font-size:16px;line-height:1.4;margin-top:9px;color:#dcd5cd;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .vrata-tekst em{margin-top:auto;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 
@@ -239,15 +245,17 @@ footer p{max-width:62em;margin-top:26px}
  .natpis h1{font-size:clamp(44px,13.4vw,68px)}
  .natpis p{margin:12px 0 16px;font-size:17px;line-height:1.45}
  .dugmad{gap:10px}.dugme{padding:11px 16px}
- .sredina p,.opis-teme{font-size:17px}
+ .sredina p{font-size:17px}
  .pisma{padding:56px 0 0}.pisma-red{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--rub);padding:0 var(--rub);scrollbar-width:none}
  .pisma figure{flex:0 0 84%;scroll-snap-align:start;padding:24px 22px}.pisma blockquote{font-size:18px}.pisma>p{padding:0 var(--rub)}
  .ciklusi{padding:88px 0 76px}
  .ciklus-red{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--rub);padding-top:32px;scrollbar-width:none}
  .ciklus{flex:0 0 78%;scroll-snap-align:start}.ciklus span{inset:auto 20px 22px}
- .noc{padding:72px 0 64px}.mjesec{top:64px;right:var(--rub);width:56px}
- .noc .tabovi{max-width:none;padding-right:calc(var(--rub) + 64px)}.tabovi{gap:2px 22px}
- .arkada{scroll-snap-type:x mandatory;padding-top:22px}.vrata{flex-basis:min(74vw,290px)}
+ .noc{padding:76px var(--rub) 70px}.tabovi{gap:2px 22px}
+ .tocak{grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
+ .krug{height:390px;--d:min(46vw,250px);margin:0 calc(-1*var(--rub)) 0 -8px}
+ .krug button{height:36px;margin-top:-18px;padding:0 6px;font-size:clamp(20px,6.1vw,30px);line-height:36px}
+ .ulaz{max-width:300px;width:100%;margin:0 auto}
  .kratko,.pitanja,.spisak{grid-template-columns:minmax(0,1fr)}
  .kratko{padding-top:80px;padding-bottom:84px}
  .pitanje summary{padding:18px;font-size:18px;gap:16px}.pitanje div{padding:0 20px 20px 18px}

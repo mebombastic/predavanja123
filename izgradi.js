@@ -18,14 +18,14 @@ const tabovi = (za, lista) => `<div class="tabovi" data-za="${za}" role="group" 
 // Osmokraka zvijezda kao oznaka na početku ajeta (rub el-hizb)
 const HIZB = '<svg class="hizb" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M8 8h24v24H8zM20 3l17 17-17 17L3 20z"/></svg>';
 const video = (v, p) => `<a class="video" data-tema="${e(p.naziv)}" href="${v.link||FB}" ${van}><span class="kadar">${img(v.slika,"",LAZY)}</span><span class="video-tekst"><strong>${e(v.t)}</strong><small>${e(p.naziv)}</small><em>${v.link?"Gledaj":"Gledaj na Facebooku"}</em></span></a>`;
-// Vrata: luk s kandiljem, po jedna za svaku temu
+// Vrata: luk s kandiljem u kojem stoji izabrana tema
 const LUK = "M16 440V182C16 116 72 88 112 60 132 46 144 32 150 10 156 32 168 46 188 60 228 88 284 116 284 182V440Z";
 const VRATA = `<svg class="skriveno" aria-hidden="true"><defs><radialGradient id="svjetlost" cx="150" cy="150" r="270" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc58f"/><stop offset=".22" stop-color="#c8703c"/><stop offset=".6" stop-color="#4d2c22"/><stop offset="1" stop-color="#14212a"/></radialGradient></defs></svg>`;
-const vrata = t => `<a class="vrata" data-tema="${e(t.tema)}" ${a(t)}><svg viewBox="0 0 300 440" preserveAspectRatio="none" aria-hidden="true"><path class="tama" d="${LUK}"/><path class="sjaj" d="${LUK}" fill="url(#svjetlost)"/><path class="rub" d="M16 440V182C16 116 72 88 112 60 132 46 144 32 150 10 156 32 168 46 188 60 228 88 284 116 284 182V440M0 182h22v9H0M300 182h-22v9h22M0 428h24v12M300 428h-24v12"/></svg><svg class="kandilj" viewBox="0 0 60 150" aria-hidden="true"><path class="lanac" d="M30 0v72M30 72 20 91M30 72l10 19"/><path class="staklo" d="M20 91h20c-1 8-4 10-4 14 10 3 16 9 14 18-2 9-11 14-20 14s-18-5-20-14c-2-9 4-15 14-18 0-4-3-6-4-14Z"/><path class="lanac" d="M24 137h12l-3 7h-6Z"/></svg><span class="vrata-tekst"><strong>${e(t.kratko)}</strong><small>${e(t.naslov)}</small><em>${t.tijelo?"Pročitaj":"Na Facebooku"}</em></span></a>`;
+const vrata = `<a class="vrata" id="tema-link" aria-live="polite"><svg viewBox="0 0 300 440" preserveAspectRatio="none" aria-hidden="true"><path class="tama" d="${LUK}"/><path class="sjaj" d="${LUK}" fill="url(#svjetlost)"/><path class="rub" d="M16 440V182C16 116 72 88 112 60 132 46 144 32 150 10 156 32 168 46 188 60 228 88 284 116 284 182V440M0 182h22v9H0M300 182h-22v9h22M0 428h24v12M300 428h-24v12"/></svg><svg class="kandilj" viewBox="0 0 60 150" aria-hidden="true"><path class="lanac" d="M30 0v72M30 72 20 91M30 72l10 19"/><path class="staklo" d="M20 91h20c-1 8-4 10-4 14 10 3 16 9 14 18-2 9-11 14-20 14s-18-5-20-14c-2-9 4-15 14-18 0-4-3-6-4-14Z"/><path class="lanac" d="M24 137h12l-3 7h-6Z"/></svg><span class="vrata-tekst"><strong id="tema-kratko"></strong><small id="tema-naslov"></small><em id="tema-dalje"></em></span></a>`;
 // Zvijezde na nebu: uvijek isti raspored
 let sjeme = 7; const nas = () => (sjeme = (sjeme*16807)%2147483647)/2147483647;
-const NEBO = `<svg class="nebo" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${Array.from({length:130},() => `<circle cx="${(nas()*1400).toFixed(0)}" cy="${(nas()*560).toFixed(0)}" r="${(.4+nas()*nas()*1.500).toFixed(1)}" opacity="${(.25+nas()*.6).toFixed(2)}"/>`).join("")}</svg><svg class="mjesec" viewBox="0 0 100 100" aria-hidden="true"><path d="M66 8A44 44 0 1 0 92 66 36 36 0 1 1 66 8Z"/></svg>`;
-const OPIS_TEME = { "Vjerovanje":"O zaklinjanju, zakletvi, sihru i uroku.", "Svakodnevnica":"O bradi, hrani, cigaretama, Novoj godini i odmoru iz dijaspore.", "Namaz i dova":"O dovi svojim riječima i potiranju po čarapama.", "Porodica":"O imenima, odgoju djece i razvodu." };
+const NEBO = `<svg class="nebo" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${Array.from({length:130},() => `<circle cx="${(nas()*1400).toFixed(0)}" cy="${(nas()*560).toFixed(0)}" r="${(.4+nas()*nas()*1.500).toFixed(1)}" opacity="${(.25+nas()*.6).toFixed(2)}"/>`).join("")}</svg>`;
+const RED_TEMA = ["Vjerovanje","Svakodnevnica","Namaz i dova","Porodica"];
 const zaglavlje = f => `<header class="vrh">
   <a class="ime" href="index.html"${f==="index.html"?' aria-current="page"':""}>dr. Elvedin Pezić</a>
   <button type="button" class="meni" aria-expanded="false" aria-controls="meni">Meni</button>
@@ -41,7 +41,7 @@ const dodaj = (f, naslov, opis, klasa, main) => stranice[f] = { naslov, opis, kl
 
 /* Početna */
 const puni = T.filter(t => t.tijelo);
-const teme = Object.keys(OPIS_TEME).filter(x => T.some(t => t.tema===x)); for (const t of T) if (!teme.includes(t.tema)) teme.push(t.tema);
+const teme = RED_TEMA.filter(x => T.some(t => t.tema===x)); for (const t of T) if (!teme.includes(t.tema)) teme.push(t.tema);
 dodaj("index.html","Dr. Elvedin Pezić","Predavanja, odgovori i tekstovi dr. Elvedina Pezića.","pocetna",`<section class="prolaz" id="prolaz">
   <div class="scena">
     <div class="slika" id="slika"><img src="slike/portret.jpg" width="1198" height="1800" alt="Dr. Elvedin Pezić se smije za drvenim stolom, u ljubičastoj košulji i crnoj beretki"></div>
@@ -63,11 +63,11 @@ dodaj("index.html","Dr. Elvedin Pezić","Predavanja, odgovori i tekstovi dr. Elv
 </section>
 <section class="noc" id="teme">
   ${NEBO}${VRATA}
-  <h2 class="skriveno">Teme</h2>
-  ${tabovi("arkada", teme.map(t => [t,t]))}
-  <p class="opis-teme" id="opis-teme" aria-live="polite" data-opisi="${e(JSON.stringify(OPIS_TEME))}">${e(OPIS_TEME[teme[0]]||"")}</p>
-  <div class="arkada" id="arkada" tabindex="0" role="group" aria-label="Tekstovi po temama">${T.map(vrata).join("")}</div>
-  <div class="ispod"><a class="dugme obris" href="tekstovi.html">Svi tekstovi</a>${strelice("arkada","tekstovi")}</div>
+  <h2>Okreni zvijezdu i izaberi temu</h2>
+  <div class="tocak">
+    <div class="krug" id="krug" role="group" aria-label="Teme"><canvas aria-hidden="true"></canvas></div>
+    <div class="ulaz">${vrata}<div class="listaj"><button type="button" id="nazad" aria-label="Prethodna tema">${STRELICA}</button><a class="dugme obris" href="tekstovi.html">Svi tekstovi</a><button type="button" id="naprijed" aria-label="Sljedeća tema">${STRELICA}</button></div></div>
+  </div>
 </section>
 <section class="kratko">
   <h2>Kratki odgovori</h2>
@@ -133,6 +133,7 @@ dodaj("kontakt.html","Kontakt","Gdje pratiti dr. Elvedina Pezića i kako mu pisa
   <li><a href="${FB}" ${van}>Elvedin Pezić</a><span>Facebook: tekstovi svaki dan. Tu mu možeš poslati i e-mail, dugmetom „Send Email“.</span></li>
 </ul></section>`);
 
+const TOCAK = `<script>window.TEME=${JSON.stringify(T.map(t => ({k:t.kratko,n:t.naslov,l:url(t),p:!!t.tijelo}))).replace(/</g,"\\u003c")}</script>`;
 const glava = (n,o) => `<!doctype html>
 <html lang="bs">
 <head>
@@ -152,7 +153,7 @@ for (const [f,s] of Object.entries(stranice))
 </head>
 <body class="${s.klasa}">
 ${s.tijelo}
-<script src="skripta.js"></script>
+${f==="index.html"?TOCAK+"\n":""}<script src="skripta.js"></script>
 </body>
 </html>
 `);
@@ -166,7 +167,7 @@ if (process.argv[2] === "pregled") {
   const S = Object.fromEntries(Object.entries(stranice).map(([f,s]) => [f,{n:puniNaslov(f,s),k:s.klasa,t:s.tijelo}]));
   const j = x => JSON.stringify(x).replace(/</g,"\\u003c");
   fs.writeFileSync(process.argv[3], `${glava("Dr. Elvedin Pezić","")}
-<style>${css}</style></head><body><div id="app"></div>
+<style>${css}</style></head><body><div id="app"></div>${TOCAK}
 <script>window.PREGLED=true;const SLIKE=${j(slike)},STR=${j(S)};</script>
 <script>${fs.readFileSync(path.join(__dirname,"skripta.js"),"utf8")}
 function otvori(){const f=location.hash.slice(1)||"index.html",s=STR[f]||STR["index.html"];document.title=s.n;document.body.className=s.k;
