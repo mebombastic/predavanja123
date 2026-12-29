@@ -53,37 +53,34 @@ function platno(cv){
   v.mjeri(); return v;
 }
 
-/* 1. Prolaz kroz zvijezdu u predavanje */
-const P = platno($("#zvijezda")), prolaz = $("#prolaz"), slika = $("#slika"), isjecak = $("#isjecak"), uvod = $("#uvod");
+/* 1. Prolaz kroz zvijezdu u portret. Zvijezda ima 12 krakova, kao rešetka na zidu iza njega. */
+const P = platno($("#zvijezda")), prolaz = $("#prolaz"), slika = $("#slika"), foto = $("#slika img");
+const FOTO = {w:1198, h:1800, x:.435, y:.425}; // veličina slike i mjesto lica na njoj
 const pocetak = performance.now();
 function crtajProlaz(t){
   const {c,w,h} = P, uski = w <= 860;
-  const p = mirno ? 1 : stegni(scrollY/Math.max(1,prolaz.offsetHeight-innerHeight)), z = stegni(p/.78);
-  const ulaz = mirno ? 1 : 1-Math.pow(1-stegni((t-pocetak)/1900),3);
-  const x = w/2, y = h*(uski?.36:.42), R = Math.min(w*.46,h*.36), mjera = Math.exp(z*z*4.1);
-  const otvor = R*.2*mjera*ulaz, vidi = 1-stegni((z-.55)/.45), kut = -Math.PI/2+z*.5+(1-ulaz)*.6;
+  const p = mirno ? 1 : stegni(scrollY/Math.max(1,prolaz.offsetHeight-innerHeight)), z = stegni(p/.85);
+  const ulaz = mirno ? 1 : 1-Math.pow(1-stegni((t-pocetak)/1700),3);
+  // slika: desna strana na računaru, cijeli ekran na telefonu
+  const sirina = uski ? w : w*.6, m = Math.max(sirina/FOTO.w, h/FOTO.h), fw = FOTO.w*m, fh = FOTO.h*m;
+  const lijevo = uski ? stegni(w/2-FOTO.x*fw, w-fw, 0) : w-fw, gore = stegni(h*.44-FOTO.y*fh, h-fh, 0);
+  Object.assign(foto.style, {width:fw+"px", height:fh+"px", left:lijevo+"px", top:gore+"px"});
+  const x = lijevo+FOTO.x*fw, y = gore+FOTO.y*fh;
+  const pocetni = Math.min(h*.2, w*.31), krajnji = Math.hypot(Math.max(x,w-x), Math.max(y,h-y))*1.03;
+  const otvor = pocetni*Math.pow(krajnji/pocetni, z*z*(3-2*z))*ulaz, R = otvor*2, vidi = 1-stegni((z-.5)/.45), kut = -Math.PI/2+z*.7+(1-ulaz)*.8;
   slika.style.clipPath = z>=1 ? "none" : `circle(${otvor}px at ${x}px ${y}px)`;
-  // lice je u početku tačno u otvoru, a slika sjedne na svoje mjesto dok se otvor širi
-  slika.firstElementChild.style.transform = `translateY(${(y-h*(uski?.28:.3))*(1-z)}px)`;
   c.clearRect(0,0,w,h);
-  const zar = 1-stegni((z-.06)/.3);
-  if(zar>0){
-    const g = c.createRadialGradient(x,y,0,x,y,Math.max(1,otvor));
-    g.addColorStop(0,`rgba(255,250,222,${zar})`); g.addColorStop(.45,`rgba(247,221,130,${zar})`); g.addColorStop(1,`rgba(70,96,48,${zar})`);
-    c.fillStyle = g; c.beginPath(); c.arc(x,y,otvor,0,TAU); c.fill();
-  }
   if(vidi>0){
-    c.lineWidth = 1;
-    const sjaj = c.createRadialGradient(x,y,otvor,x,y,otvor+R*.9);
-    sjaj.addColorStop(0,`rgba(243,205,88,${.3*vidi*ulaz})`); sjaj.addColorStop(1,"rgba(243,205,88,0)");
+    const sjaj = c.createRadialGradient(x,y,otvor,x,y,otvor*2.1+1);
+    sjaj.addColorStop(0,`rgba(255,138,76,${.5*vidi*ulaz})`); sjaj.addColorStop(.4,`rgba(255,120,70,${.14*vidi*ulaz})`); sjaj.addColorStop(1,"rgba(255,120,70,0)");
     c.fillStyle = sjaj; c.beginPath(); c.rect(0,0,w,h); c.arc(x,y,Math.max(0,otvor),0,TAU,true); c.fill();
-    for(const [r,k,a] of [[1,7,.75],[1,6,.5],[1,5,.4],[.56,6,.65],[.56,5,.45],[1.42,6,.24],[1.42,3,.2],[2,5,.13]])
-      zvijezda(c,x,y,R*r*mjera,16,k,kut*(r===.56?-1:1),`rgba(233,231,190,${a*vidi})`,ulaz);
-    c.strokeStyle = `rgba(243,205,88,${.95*vidi})`; c.lineWidth = 1.5; c.beginPath(); c.arc(x,y,otvor,0,TAU); c.stroke();
+    // {12/4} dodiruje otvor tačno na pola poluprečnika
+    for(const [r,k,a,l] of [[1,4,.95,1.4],[1.155,4,.5,1],[1.155,3,.4,1],[1.55,4,.38,1],[1.55,3,.3,1],[2.2,4,.2,1],[2.2,3,.16,1],[3.1,4,.1,1]]){
+      c.lineWidth = l;
+      zvijezda(c,x,y,R*r,12,k,kut*(r===1.155?-1:1)+(r===1.55?Math.PI/12:0),`rgba(247,226,205,${a*vidi})`,ulaz);
+    }
+    c.strokeStyle = `rgba(255,138,76,${vidi})`; c.lineWidth = 2; c.beginPath(); c.arc(x,y,otvor,0,TAU); c.stroke();
   }
-  const kraj = mirno ? (uski?0:1) : stegni((p-.8)/.14);
-  isjecak.style.opacity = kraj; isjecak.style.visibility = kraj>0 ? "visible" : "hidden";
-  uvod.style.opacity = uski ? 1-kraj : 1; uvod.style.visibility = uski && kraj>=1 ? "hidden" : "visible";
   return ulaz < 1;
 }
 
@@ -110,12 +107,12 @@ function crtajTocak(){
   const {c,w} = T, s = w/2, r = s*.96, i = Math.max(0,birano);
   c.clearRect(0,0,w,w); c.lineWidth = 1;
   // svaka tema ima svoju zvijezdu
-  const n = 8+(i%5)*2, k = Math.floor(n/2)-1, kut = mjesto*13*Math.PI/180;
-  zvijezda(c,s,s,r,28,9,-kut,"rgba(233,231,190,.2)");
-  zvijezda(c,s,s,r*.76,n,k,-kut,"rgba(233,231,190,.8)");
-  zvijezda(c,s,s,r*.76,n,k-1,-kut,"rgba(233,231,190,.42)");
-  zvijezda(c,s,s,r*.4,n,k,kut,"rgba(243,205,88,.95)");
-  c.strokeStyle = "rgba(233,231,190,.4)"; for(const q of [r,r*.76]){ c.beginPath(); c.arc(s,s,q,0,TAU); c.stroke(); }
+  const n = 6+(i%5)*2, k = Math.max(2,Math.floor(n/2)-1), kut = mjesto*13*Math.PI/180;
+  zvijezda(c,s,s,r,28,9,-kut,"rgba(247,220,235,.2)");
+  zvijezda(c,s,s,r*.76,n,k,-kut,"rgba(247,220,235,.8)");
+  zvijezda(c,s,s,r*.76,n,k-1,-kut,"rgba(247,220,235,.42)");
+  zvijezda(c,s,s,r*.4,n,k,kut,"rgba(255,138,76,.95)");
+  c.strokeStyle = "rgba(247,220,235,.4)"; for(const q of [r,r*.76]){ c.beginPath(); c.arc(s,s,q,0,TAU); c.stroke(); }
   return mjesto !== cilj;
 }
 let vuce = null, vuceno = false;

@@ -7,24 +7,24 @@
 <meta name="description" content="Nezvaničan pregled predavanja, odgovora i tekstova dr. Elvedina Pezića.">
 <!-- Ukloniti tek kada autor odobri stranicu -->
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230f3022' d='M0 0h32v32H0z'/><path fill='%23f3cd58' d='M7 7h5v18H7z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230b4a66' d='M0 0h32v32H0z'/><path fill='%23ff8a4c' d='M7 7h5v18H7z'/></svg>">
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
 <header class="vrh">
   <a class="ime" href="#">dr. Elvedin Pezić</a>
-  <nav aria-label="Glavni meni"><a href="#teme">Teme</a><a href="#spisak">Pretraga</a><a href="#hadis">Hadisi</a><a href="#prati">Kontakt</a></nav>
+  <nav aria-label="Glavni meni"><a href="#teme">Teme</a><a href="#predavanja">Predavanja</a><a href="#spisak">Pretraga</a><a href="#hadis">Hadisi</a><a href="#prati">Kontakt</a></nav>
 </header>
 <main>
 <section class="prolaz" id="prolaz">
   <div class="scena">
-    <div class="slika" id="slika"><img src="slike/predavanje.jpg" width="1480" height="1075" alt="Dr. Elvedin Pezić drži predavanje za stolom s mikrofonom"></div>
+    <div class="slika" id="slika"><img src="slike/portret.jpg" width="1198" height="1800" alt="Dr. Elvedin Pezić se smije za drvenim stolom, u ljubičastoj košulji i crnoj beretki"></div>
     <canvas id="zvijezda" aria-hidden="true"></canvas>
-    <div class="natpis" id="uvod">
+    <div class="natpis">
       <h1>Vjera za svaki&nbsp;dan</h1>
       <p>Predavanja, odgovori i kratki tekstovi dr. Elvedina Pezića o namazu, porodici i običajima.</p>
+      <a class="dugme" href="#teme">Izaberi temu</a>
     </div>
-    <a class="isjecak ploca" id="isjecak" href="https://www.facebook.com/pezicelvedin/" target="_blank" rel="noopener"><span class="jezicak">Predavanje: Vjernik u ogledalu Kur'ana</span><span class="tijelo"><strong>„Ne klanjam, ali sam bolji od onih što klanjaju“</strong></span></a>
   </div>
 </section>
 
@@ -33,22 +33,19 @@
   <div class="tocak">
     <div class="krug" id="krug" role="group" aria-label="Teme"><canvas aria-hidden="true"></canvas></div>
     <div>
-      <div class="ploca tema-ploca" aria-live="polite">
-        <span class="jezicak" id="tema-vrsta"></span>
-        <div class="tijelo"><h3 id="tema-naslov"></h3><p id="tema-tekst"></p><a id="tema-link"></a></div>
+      <div class="tema-ploca" aria-live="polite">
+        <span class="oznaka" id="tema-vrsta"></span>
+        <h3 id="tema-naslov"></h3><p id="tema-tekst"></p><a id="tema-link"></a>
       </div>
       <div class="listaj"><button type="button" id="nazad">Prethodna</button><button type="button" id="naprijed">Sljedeća</button></div>
     </div>
   </div>
 </section>
 
-<section class="pitanje">
-  <img src="slike/govor.jpg" width="1480" height="1075" loading="lazy" alt="Dr. Elvedin Pezić govori u mikrofon">
-  <div>
-    <span class="jezicak">Pitanje</span>
-    <h2>Da li je halal zarada od kupovine i preprodaje automobila?</h2>
-    <p>Na pitanja odgovara u kratkim videima. <a href="https://www.instagram.com/pezic_elvedin/" target="_blank" rel="noopener">Pogledaj ih na Instagramu</a></p>
-  </div>
+<section class="predavanja" id="predavanja">
+  <h2>Iz zadnjih videa</h2>
+  <a class="video" href="https://www.facebook.com/pezicelvedin/" target="_blank" rel="noopener"><img src="slike/predavanje.jpg" width="1184" height="860" loading="lazy" alt="Dr. Elvedin Pezić drži predavanje ispred crvene zavjese"><span class="oznaka">Predavanje: Vjernik u ogledalu Kur'ana</span><strong>„Ne klanjam, ali sam bolji od onih što klanjaju“</strong></a>
+  <a class="video" href="https://www.facebook.com/pezicelvedin/" target="_blank" rel="noopener"><img src="slike/govor.jpg" width="1184" height="860" loading="lazy" alt="Dr. Elvedin Pezić govori u mikrofon"><span class="oznaka">Predavanje: Vjernik u ogledalu Kur'ana</span><strong>„Zbog roštilja i utakmice ljudi ostavljaju namaz“</strong></a>
 </section>
 
 <section class="spisak" id="spisak">
@@ -65,7 +62,7 @@
     <blockquote>„Stojim pored kase u marketu i gledam ponudu cigareta. Najjeftinije koštaju 6,30 KM. Sitnica! Pošto nema neradnih dana, za 30 dana to je 189 KM, a za godinu dana 2.268 KM.“</blockquote>
     <p>Iz objave dr. Pezića, decembar 2026. Upiši svoju cijenu.</p>
   </div>
-  <div class="racun ploca">
+  <div class="racun">
     <div><label for="cijena">Cijena kutije (KM)</label><input id="cijena" inputmode="decimal" value="6,30"></div>
     <div><label for="kutija">Kutija dnevno</label><input id="kutija" inputmode="decimal" value="1"></div>
     <div><span>Za 30 dana</span><output id="mjesec" for="cijena kutija">189 KM</output></div>
