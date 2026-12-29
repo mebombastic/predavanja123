@@ -18,8 +18,6 @@ const STRELICA = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="t
 const pitanje = (q, i, svi) => `<details class="pitanje"${svi && svi.length===pitanja.length ? ` id="pitanje-${i+1}"` : ""}><summary>${e(q.p)}</summary><div>${q.o.map(x => `<p>${e(x)}</p>`).join("")}${q.tekst ? `<a href="tekst-${q.tekst}.html">Cijeli tekst</a>` : q.video !== undefined ? `<p>Odgovor je u kratkom videu.</p><a href="${q.video||FB}" ${van}>Potraži na njegovom Facebooku</a>` : ""}</div></details>`;
 const strelice = (za, sta) => `<div class="strelice" data-za="${za}"><button type="button" data-s="-1" aria-label="Prethodno: ${sta}">${STRELICA}</button><button type="button" data-s="1" aria-label="Sljedeće: ${sta}">${STRELICA}</button></div>`;
 const tabovi = (za, lista) => `<div class="tabovi" data-za="${za}" role="group" aria-label="Teme">${lista.map(([v,n],i) => `<button type="button" aria-pressed="${!i}" data-tema="${e(v)}">${e(n)}</button>`).join("")}</div>`;
-// Osmokraka zvijezda kao oznaka na početku ajeta (rub el-hizb)
-const HIZB = '<svg class="hizb" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M8 8h24v24H8zM20 3l17 17-17 17L3 20z"/></svg>';
 const video = (v, p) => `<a class="video" data-tema="${e(p.naziv)}" href="${v.link||FB}" ${van}><span class="kadar">${img(v.slika,"",LAZY)}</span><span class="video-tekst"><strong>${e(v.t)}</strong><small>${e(p.naziv)}</small><em>${v.link?"Gledaj":"Gledaj na Facebooku"}</em></span></a>`;
 // Vrata: luk s kandiljem, po jedna za svaku temu
 const LUK = "M16 440V182C16 116 72 88 112 60 132 46 144 32 150 10 156 32 168 46 188 60 228 88 284 116 284 182V440Z";
@@ -89,7 +87,7 @@ dodaj("tekstovi.html","Tekstovi","Tekstovi dr. Elvedina Pezića o namazu, porodi
   <div class="filter" id="filter" role="group" aria-label="Tema"><button type="button" aria-pressed="true" data-tema="">Sve</button>${teme.map(t => `<button type="button" aria-pressed="false" data-tema="${e(t)}">${e(t)}</button>`).join("")}</div>
   <div class="trazi"><label for="upit">Pretraži</label><input id="upit" type="search" placeholder="npr. dova, razvod" autocomplete="off"></div>
   <div id="lista">
-    ${T.map(t => `<a class="red${t.tijelo?" cijeli":""}" data-tema="${e(t.tema)}" data-trag="${e(t.kratko)}" ${a(t)}>${HIZB}<span><strong>${e(t.naslov)}</strong><small>${e(t.uvod)}</small></span><em>${t.tijelo?"Pročitaj":"Na Facebooku"}</em></a>`).join("\n    ")}
+    ${T.map(t => `<a class="red${t.tijelo?" cijeli":""}" data-tema="${e(t.tema)}" data-trag="${e(t.kratko)}" ${a(t)}><span><strong>${e(t.naslov)}</strong><small>${e(t.uvod)}</small></span><em>${t.tijelo?"Pročitaj":"Na Facebooku"}</em></a>`).join("\n    ")}
     <p id="nista" role="status" hidden>Nema ništa pod tim pojmom. Probaj kraću riječ ili drugu temu.</p>
   </div>
 </div>`);
@@ -129,7 +127,7 @@ dodaj("kontakt.html","Kontakt","Gdje pratiti dr. Elvedina Pezića i kako mu pisa
 
 /* Moj put: šta je pročitano pamti se samo u pregledniku posjetioca */
 dodaj("moj-put.html","Moj put","Pet cijelih tekstova dr. Elvedina Pezića, redom, s oznakom dokle si stigao.","s-put",`<div class="put"><div><h1>Moj put</h1><p id="put-stanje" aria-live="polite">Počni od prvog teksta. Stranica pamti dokle si stigao, bez prijave i samo na ovom uređaju.</p><a class="dugme" id="put-dalje" href="${url(puni[0])}">Počni čitati</a><button type="button" class="dugme obris" id="put-obrisi" hidden>Počni ispočetka</button></div>
-<ol class="koraci">${puni.map(t => `<li><a class="korak" data-slug="${t.slug}" href="${url(t)}">${HIZB}<span><strong>${e(t.naslov)}</strong><small>${e(t.tema)}</small></span><em>Nije počet</em></a></li>`).join("")}</ol></div>`);
+<ol class="koraci">${puni.map(t => `<li><a class="korak" data-slug="${t.slug}" href="${url(t)}"><span><strong>${e(t.naslov)}</strong><small>${e(t.tema)}</small></span><em>Nije počet</em></a></li>`).join("")}</ol></div>`);
 
 /* Sure */
 const spisakAlat = (lista, opis, primjer) => `<div class="filter" id="filter" role="group" aria-label="${opis}">${lista.map(([v,n],i) => `<button type="button" aria-pressed="${!i}" data-tema="${e(v)}">${e(n)}</button>`).join("")}</div>
@@ -174,7 +172,7 @@ const glava = (n,o) => `<!doctype html>
 <meta name="description" content="${e(o)}">
 <!-- Ukloniti tek kada autor odobri stranicu -->
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2307131a' d='M0 0h32v32H0z'/><path fill='%23ff8a4c' d='m16 4 3.500 6h6.900L23 16l3.400 6h-6.900L16 28l-3.500-6H5.600L9 16l-3.400-6h6.900z'/></svg>">`;
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%2307131a' d='M0 0h32v32H0z'/><path fill='%23ff8a4c' d='M7 28V15c0-6 7-7 9-12 2 5 9 6 9 12v13z'/></svg>">`;
 const puniNaslov = (f,s) => f==="index.html" ? s.naslov+": predavanja, tekstovi i odgovori" : s.naslov+" | dr. Elvedin Pezić";
 
 for (const f of fs.readdirSync(__dirname)) if (/^tekst-.*\.html$/.test(f) && !stranice[f]) fs.unlinkSync(path.join(__dirname,f));
