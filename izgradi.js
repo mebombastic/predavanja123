@@ -160,6 +160,7 @@ const INDEKS = [
 ];
 dodaj("pretraga.html","Pretraga","Pretraži tekstove, pitanja, videe, hadise i sure.","s-pretraga",`<div class="naslov"><h1>Pretraga</h1></div>
 <div class="pretraga"><label for="trazi-sve">Tekstovi, pitanja, videi, hadisi i sure</label><input id="trazi-sve" type="search" placeholder="npr. dova" autocomplete="off">
+<p class="bez-js">Pretraga radi kad stranicu otvoriš u Safariju ili Chromeu.</p>
 <p id="broj" role="status"></p><div id="rezultati"></div>
 <script type="application/json" id="indeks">${JSON.stringify(INDEKS).replace(/</g,"\\u003c")}</script></div>`);
 
@@ -168,6 +169,7 @@ const glava = (n,o) => `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>document.documentElement.classList.add("js")</script>
 <title>${e(n)}</title>
 <meta name="description" content="${e(o)}">
 <!-- Ukloniti tek kada autor odobri stranicu -->
@@ -195,8 +197,11 @@ if (process.argv[2] === "pregled") {
   for (const m of sve.matchAll(/src="(slike\/[^"]+)"/g)) slike[m[1]] = "data:image/jpeg;base64,"+b(m[1]);
   const S = Object.fromEntries(Object.entries(stranice).map(([f,s]) => [f,{n:puniNaslov(f,s),k:s.klasa,t:s.tijelo}]));
   const j = x => JSON.stringify(x).replace(/</g,"\\u003c");
+  // Sve stranice su i u samom HTML-u, da se vide i tamo gdje JavaScript ne radi (npr. pregled podijeljenog fajla na iPhoneu)
+  const bezJs = Object.entries(stranice).map(([f,s]) => `<div class="str ${s.klasa}" id="${f}">${s.tijelo.replace(/<script type="application\/json"[\s\S]*?<\/script>/,"").replace(/src="(slike\/[^"]+)"/g,(_,p)=>`src="${slike[p]}"`).replace(/href="([a-z-]+\.html)(#[a-z0-9-]+)?"/g,(_,p,x)=>`href="${x||"#"+p}"`)}</div>`).join("\n");
   fs.writeFileSync(process.argv[3], `${glava("Dr. Elvedin Pezić","")}
-<style>${css}</style></head><body><div id="app"></div>
+<style>${css}</style><style>.str{display:none}.str[id="index.html"],.str:target,.str:has(:target){display:block}
+body:has(.str:not([id="index.html"]):target) .str[id="index.html"],body:has(.str:not([id="index.html"]) :target) .str[id="index.html"]{display:none}</style></head><body><div id="app">${bezJs}</div>
 <script>window.PREGLED=true;const SLIKE=${j(slike)},STR=${j(S)};</script>
 <script>${fs.readFileSync(path.join(__dirname,"skripta.js"),"utf8")}
 function otvori(){const f=location.hash.slice(1).split("#")[0]||"index.html",s=STR[f]||STR["index.html"];document.title=s.n;document.body.className=s.k;

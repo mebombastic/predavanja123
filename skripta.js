@@ -171,7 +171,6 @@ addEventListener("scroll", () => { naVrhu(); napredak(); }, {passive:true});
 addEventListener("click", e => { const b = $(".biblioteka"); if(b.open && !b.contains(e.target)) b.open = false; if(e.target.closest(".vrh nav a")) meni(false); });
 addEventListener("keydown", e => { const b = $(".biblioteka"); if(e.key==="Escape" && b.open){ b.open = false; b.firstElementChild.focus(); return; } if(e.key==="Escape" && document.body.classList.contains("meni-otvoren")){ meni(false); $(".meni").focus(); } });
 matchMedia("(min-width: 1061px)").addEventListener("change", () => meni(false));
-document.documentElement.classList.add("js");
 
 function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); racun(); redovi(); mojPut(); pretraga(); sidro(); }
 if(!window.PREGLED) pokreni();

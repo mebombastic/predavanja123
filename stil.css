@@ -316,3 +316,14 @@ footer p{max-width:62em;margin-top:26px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prolaz{height:auto}.ciklus img,.sjaj,.staklo{transition:none}}
 @media(min-width:861px) and (max-width:1180px){#lista.sure{grid-template-columns:repeat(2,1fr)}}
+.js .bez-js{display:none}
+/* Bez JavaScripta: sve vidljivo, a skriveno samo ono što ne bi radilo */
+html:not(.js) .put h1{margin-bottom:26px}
+html:not(.js) .vrh{position:relative;background:var(--noc)}
+html:not(.js) .vrh nav{flex-wrap:wrap}
+html:not(.js) :is(.tabovi,.strelice,.opis-teme,.filter,.trazi,.pretraga label,.pretraga input,#put-stanje,.korak em,.scena canvas){display:none}
+html:not(.js) .prolaz{height:auto}html:not(.js) .scena{position:relative}
+html:not(.js) .slika img{width:60%;height:100%;object-fit:cover;object-position:50% 30%}
+html:not(.js) .sjaj{opacity:.75}html:not(.js) .staklo{fill:#ffe2b0}
+html:not(.js) :is(.naslov,.clanak,.pitanja,.put,.hadis,.prati){padding-top:64px}
+@media(max-width:860px){html:not(.js) .slika img{width:100%;object-position:42% 50%}}
