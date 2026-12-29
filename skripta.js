@@ -87,16 +87,38 @@ function racun(){
   $("#cijena").oninput = $("#kutija").oninput = () => { const mj = broj("#cijena")*broj("#kutija")*30; $("#mjesec").textContent = km(mj); $("#godina").textContent = km(mj*12); };
 }
 
-/* 4. Tabovi na stranici s predavanjima */
-function tabovi(){
-  document.querySelectorAll(".tabovi").forEach(t => {
-    const d = [...t.children];
-    d.forEach(b => b.onclick = () => {
-      d.forEach(x => x.setAttribute("aria-pressed", x===b));
-      for(const x of $("#"+t.dataset.za).children) x.hidden = b.dataset.tema && x.dataset.tema !== b.dataset.tema;
-    });
+/* 4. Tabovi, redovi koji se listaju i kandilji */
+function redovi(){
+  document.querySelectorAll(".strelice").forEach(s => {
+    const red = $("#"+s.dataset.za), d = [...s.children];
+    red.stanje = () => { const kraj = red.scrollWidth-red.clientWidth; s.hidden = kraj < 8; d[0].disabled = red.scrollLeft < 8; d[1].disabled = red.scrollLeft > kraj-8; upali(red); };
+    d.forEach(b => b.onclick = () => red.scrollBy({left:+b.dataset.s*[...red.children].find(x => !x.hidden).offsetWidth, behavior:mirno?"auto":"smooth"}));
+    red.onscroll = red.stanje;
   });
+  document.querySelectorAll(".tabovi").forEach(t => {
+    const red = $("#"+t.dataset.za), opis = $("#opis-teme"), d = [...t.children];
+    const biraj = b => {
+      d.forEach(x => x.setAttribute("aria-pressed", x===b));
+      for(const x of red.children) x.hidden = b.dataset.tema && x.dataset.tema !== b.dataset.tema;
+      if(opis) opis.textContent = JSON.parse(opis.dataset.opisi)[b.dataset.tema] || "";
+      red.scrollLeft = 0; if(red.stanje) red.stanje();
+    };
+    d.forEach(b => b.onclick = () => biraj(b)); biraj(d[0]);
+  });
+  document.querySelectorAll(".strelice").forEach(s => $("#"+s.dataset.za).stanje());
+  document.querySelectorAll(".vrata").forEach(v => v.onpointerenter = v.onfocus = () => svijetli(v));
 }
+// Gori kandilj na vratima koja su najbliže sredini ekrana, ili na onima preko kojih je miš
+const svijetli = v => { for(const x of v.parentNode.children) x.classList.toggle("gori", x===v); };
+function upali(red){
+  if(red.id !== "arkada") return;
+  const v = [...red.children].filter(x => !x.hidden), cilj = innerWidth/2, kraj = red.scrollWidth-red.clientWidth;
+  if(red.scrollLeft < 8) return svijetli(v[0]);
+  if(red.scrollLeft > kraj-8) return svijetli(v[v.length-1]);
+  const od = x => { const o = x.getBoundingClientRect(); return Math.abs(o.left+o.width/2-cilj); };
+  svijetli(v.reduce((a,b) => od(b) < od(a) ? b : a));
+}
+addEventListener("resize", () => document.querySelectorAll(".strelice").forEach(s => $("#"+s.dataset.za).stanje()));
 
 /* 5. Zaglavlje i meni na telefonu */
 const naVrhu = () => document.body.classList.toggle("pomjereno", scrollY > 30);
@@ -106,5 +128,5 @@ addEventListener("keydown", e => { if(e.key==="Escape" && document.body.classLis
 matchMedia("(min-width: 861px)").addEventListener("change", () => meni(false));
 document.documentElement.classList.add("js");
 
-function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); racun(); tabovi(); }
+function pokreni(){ $(".meni").onclick = () => meni(!document.body.classList.contains("meni-otvoren")); meni(false); naVrhu(); pocetna(); tekstovi(); racun(); redovi(); }
 if(!window.PREGLED) pokreni();
