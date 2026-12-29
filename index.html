@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dr. Elvedin Pezić: predavanja, pitanja i tekstovi</title>
-<meta name="description" content="Nezvaničan pregled predavanja, odgovora i tekstova dr. Elvedina Pezića.">
+<title>Dr. Elvedin Pezić: predavanja, tekstovi i odgovori</title>
+<meta name="description" content="Predavanja, odgovori i tekstovi dr. Elvedina Pezića.">
 <!-- Ukloniti tek kada autor odobri stranicu -->
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230b4a66' d='M0 0h32v32H0z'/><path fill='%23ff8a4c' d='M7 7h5v18H7z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%230b4a66' d='M0 0h32v32H0z'/><path fill='%23ff8a4c' d='m16 4 3.500 6h6.900L23 16l3.400 6h-6.900L16 28l-3.500-6H5.600L9 16l-3.400-6h6.900z'/></svg>">
 <link rel="stylesheet" href="stil.css">
 </head>
-<body>
+<body class="pocetna">
 <header class="vrh">
-  <a class="ime" href="#">dr. Elvedin Pezić</a>
-  <nav aria-label="Glavni meni"><a href="#teme">Teme</a><a href="#predavanja">Predavanja</a><a href="#spisak">Pretraga</a><a href="#hadis">Hadisi</a><a href="#prati">Kontakt</a></nav>
+  <a class="ime" href="index.html" aria-current="page">dr. Elvedin Pezić</a>
+  <nav aria-label="Glavni meni"><a href="predavanja.html">Predavanja</a><a href="tekstovi.html">Tekstovi</a><a href="galerija.html">Galerija</a><a href="hadisi.html">Hadisi</a><a href="kontakt.html">Kontakt</a></nav>
 </header>
 <main>
 <section class="prolaz" id="prolaz">
@@ -23,74 +23,38 @@
     <div class="natpis">
       <h1>Vjera za svaki&nbsp;dan</h1>
       <p>Predavanja, odgovori i kratki tekstovi dr. Elvedina Pezića o namazu, porodici i običajima.</p>
-      <a class="dugme" href="#teme">Izaberi temu</a>
+      <a class="dugme" href="predavanja.html">Gledaj predavanja</a>
     </div>
   </div>
 </section>
-
+<section class="novo">
+  <a class="novo-video" href="predavanja.html"><img src="slike/plava.jpg" width="1184" height="764" alt="Dr. Elvedin Pezić u plavoj košulji govori iz fotelje" loading="lazy"><span class="oznaka">Deset savjeta muslimanu sadašnjice</span><strong>Iman je najskuplja stvar koju imaš</strong></a>
+  <div>
+    <h2>Novi tekstovi</h2>
+    <ul class="kratka-lista"><li><a href="tekst-brada.html"><strong>Deset osnovnih propisa vezanih za bradu</strong><span>Svakodnevnica</span></a></li><li><a href="tekst-zastita-od-sihra-i-uroka.html"><strong>10 načina kako se zaštititi od sihra i uroka</strong><span>Vjerovanje</span></a></li><li><a href="tekst-zaklinjanje.html"><strong>Zaklinjanje majkom, životom, dinom, džamijom, Poslanikom, Kabom</strong><span>Vjerovanje</span></a></li><li><a href="tekst-kucanje-u-drvo.html"><strong>Kucanje u drvo (tri puta) da bi se zaštitili od uroka</strong><span>Vjerovanje</span></a></li></ul>
+    <a class="dalje-link" href="tekstovi.html">Svi tekstovi</a>
+  </div>
+</section>
 <section class="teme" id="teme">
   <h2>Okreni točak i izaberi temu</h2>
   <div class="tocak">
     <div class="krug" id="krug" role="group" aria-label="Teme"><canvas aria-hidden="true"></canvas></div>
     <div>
-      <div class="tema-ploca" aria-live="polite">
-        <span class="oznaka" id="tema-vrsta"></span>
-        <h3 id="tema-naslov"></h3><p id="tema-tekst"></p><a id="tema-link"></a>
-      </div>
+      <div class="tema-ploca" aria-live="polite"><span class="oznaka" id="tema-vrsta"></span><h3 id="tema-naslov"></h3><p id="tema-tekst"></p><a id="tema-link"></a></div>
       <div class="listaj"><button type="button" id="nazad">Prethodna</button><button type="button" id="naprijed">Sljedeća</button></div>
     </div>
   </div>
 </section>
-
-<section class="predavanja" id="predavanja">
-  <h2>Iz zadnjih videa</h2>
-  <a class="video" href="https://www.facebook.com/pezicelvedin/" target="_blank" rel="noopener"><img src="slike/predavanje.jpg" width="1184" height="860" loading="lazy" alt="Dr. Elvedin Pezić drži predavanje ispred crvene zavjese"><span class="oznaka">Predavanje: Vjernik u ogledalu Kur'ana</span><strong>„Ne klanjam, ali sam bolji od onih što klanjaju“</strong></a>
-  <a class="video" href="https://www.facebook.com/pezicelvedin/" target="_blank" rel="noopener"><img src="slike/govor.jpg" width="1184" height="860" loading="lazy" alt="Dr. Elvedin Pezić govori u mikrofon"><span class="oznaka">Predavanje: Vjernik u ogledalu Kur'ana</span><strong>„Zbog roštilja i utakmice ljudi ostavljaju namaz“</strong></a>
-</section>
-
-<section class="spisak" id="spisak">
-  <div class="trazi">
-    <h2>Šta te zanima?</h2>
-    <label for="upit">Pretraži</label>
-    <input id="upit" type="search" placeholder="npr. dova, razvod, zakletva" autocomplete="off">
-  </div>
-  <div class="lista" id="lista"><p id="nista" role="status" hidden>Nema ništa pod tim pojmom. Probaj kraću riječ.</p></div>
-</section>
-<section class="cigarete" id="cigarete">
-  <div>
-    <h2>Koliko te koštaju cigarete?</h2>
-    <blockquote>„Stojim pored kase u marketu i gledam ponudu cigareta. Najjeftinije koštaju 6,30 KM. Sitnica! Pošto nema neradnih dana, za 30 dana to je 189 KM, a za godinu dana 2.268 KM.“</blockquote>
-    <p>Iz objave dr. Pezića, decembar 2026. Upiši svoju cijenu.</p>
-  </div>
-  <div class="racun">
-    <div><label for="cijena">Cijena kutije (KM)</label><input id="cijena" inputmode="decimal" value="6,30"></div>
-    <div><label for="kutija">Kutija dnevno</label><input id="kutija" inputmode="decimal" value="1"></div>
-    <div><span>Za 30 dana</span><output id="mjesec" for="cijena kutija">189 KM</output></div>
-    <div class="ukupno"><span>Za godinu</span><output id="godina" for="cijena kutija">2.268 KM</output></div>
-  </div>
-</section>
-
-<section class="hadis" id="hadis" aria-label="Hadisi">
-  <img src="slike/mekka.jpg" width="1480" height="1363" loading="lazy" alt="Vjernici ispred Harema u Mekki noću, pod reflektorima i kišom">
-  <div>
-    <div aria-live="polite">
-      <blockquote id="hadis-tekst">„Dok je neki čovjek išao putem, naišao je na putu na granu s trnjem pa ju je sklonio. Uzvišeni Allah ga je za to pohvalio i oprostio mu grijehe.“</blockquote>
-      <p id="hadis-izvor">Prenosi Ebu Hurejra, radijallahu anhu (Muslim)</p>
-    </div>
-    <button type="button" id="dalje">Sljedeći hadis</button>
-  </div>
-</section>
-
-<section class="prati" id="prati">
-  <h2>Prati ga ili mu piši</h2>
-  <ul>
-    <li><a href="https://www.instagram.com/pezic_elvedin/" target="_blank" rel="noopener">@pezic_elvedin</a><span>Instagram</span></li>
-    <li><a href="https://www.facebook.com/pezicelvedin/" target="_blank" rel="noopener">Elvedin Pezić</a><span>Facebook, gdje mu možeš poslati i e-mail</span></li>
-  </ul>
+<section class="traka">
+  <div class="traka-slike"><a href="galerija.html"><img src="slike/mekka-selfie.jpg" width="1184" height="1456" alt="Kiša u časnoj Mekki" loading="lazy"></a><a href="galerija.html"><img src="slike/predavanje.jpg" width="1184" height="860" alt="Predavanje „Vjernik u ogledalu Kur'ana“" loading="lazy"></a><a href="galerija.html"><img src="slike/mekka-boja.jpg" width="1184" height="1090" alt="Kiša u Mekki nakon jacije namaza" loading="lazy"></a></div>
+  <div class="traka-tekst"><h2>Iz galerije</h2><a class="dugme" href="galerija.html">Pogledaj sve slike</a></div>
 </section>
 </main>
-
-<footer><p>Ovo je nezvanična stranica i prijedlog dizajna. Dr. Elvedin Pezić je nije objavio niti odobrio. Tekstovi, citati i slike preuzeti su s njegovih javnih objava i pripadaju njemu, odnosno njihovim autorima.</p></footer>
+<footer>
+  <div><a class="ime" href="index.html">dr. Elvedin Pezić</a><nav aria-label="Meni u podnožju"><a href="predavanja.html">Predavanja</a><a href="tekstovi.html">Tekstovi</a><a href="galerija.html">Galerija</a><a href="hadisi.html">Hadisi</a><a href="kontakt.html">Kontakt</a><a href="https://www.facebook.com/pezicelvedin/" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/pezic_elvedin/" target="_blank" rel="noopener">Instagram</a></nav></div>
+  <p>Ovo je nezvanična stranica i prijedlog dizajna. Dr. Elvedin Pezić je nije objavio niti odobrio. Tekstovi, citati i slike preuzeti su s njegovih javnih objava i pripadaju njemu, odnosno njihovim autorima.</p>
+</footer>
+<script>window.TEME=[{"k":"Brada","v":"Svakodnevnica","n":"Deset osnovnih propisa vezanih za bradu","u":"Vjerodostojni hadis potvrđuju da je Allahov Poslanik nosio bradu.","l":"tekst-brada.html","p":true},{"k":"Sihr i urok","v":"Vjerovanje","n":"10 načina kako se zaštititi od sihra i uroka","u":"Ispravno i čvrsto vjerovanje u Allaha, zikr, namaz i čvrst oslonac na Allaha.","l":"tekst-zastita-od-sihra-i-uroka.html","p":true},{"k":"Zaklinjanje","v":"Vjerovanje","n":"Zaklinjanje majkom, životom, dinom, džamijom, Poslanikom, Kabom","u":"U Bosni i Hercegovini, ali i u širem okruženju, široke narodne mase u svakodnevnom se životu veoma često zaklinju majkom, životom, Poslanikom…","l":"tekst-zaklinjanje.html","p":true},{"k":"Kucanje u drvo","v":"Vjerovanje","n":"Kucanje u drvo (tri puta) da bi se zaštitili od uroka","u":"U našem narodu poznat je običaj da kada se govori o nečemu lijepom ljudi rukom kucaju tri puta od drvo…","l":"tekst-kucanje-u-drvo.html","p":true},{"k":"Cigarete","v":"Svakodnevnica","n":"Koliko te koštaju cigarete?","u":"Najjeftinije koštaju 6,30 KM. Sitnica! Izračunaj koliko je to za godinu.","l":"tekst-cigarete.html","p":true},{"k":"Nova godina","v":"Svakodnevnica","n":"10 razloga zašto ja neću slaviti Novu godinu","u":"Tekst o tome zašto ne obilježava Novu godinu.","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Dova","v":"Namaz i dova","n":"Samo dovi svojim riječima","u":"Veoma često dobivam pitanja na kalup: ima li posebna dova za nafaku, za brak, za ženidbu, za uspjeh djece, za potomstvom, za posao…","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Mestve","v":"Namaz i dova","n":"Propis potiranja po mestvama – čarapama","u":"S obzirom na to da se u zimskom periodu često koristi olakšica potiranja po mestvama ili čarapama, u ovom tekstu navest ćemo osnovne propise o tome…","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Imena djece","v":"Porodica","n":"Dvadeset osnovnih propisa vezanih za nadijevanje imena djetetu","u":"Islam veliku pažnju posvećuje odgoju djeteta, te pravima djeteta kod njegovih roditelja…","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Razvod","v":"Porodica","n":"Ne poigravaj se razvodom!","u":"Prema jasnim dokazima Kur'ana i Sunneta dva su razvoda braka opoziva, treći razvod je neopoziv…","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Odgoj","v":"Porodica","n":"Sve je do nas!","u":"Smatram da je jedna od najvećih obaveza svih nas odgoj budućih naraštaja…","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Zakletva","v":"Vjerovanje","n":"Osnovni propisi o zakletvi koje treba da poznaje svaki musliman","u":"Šta je zakletva? Zakletva je potvrđivanje nečega (izrečenog stava ili informacije) uz spominjanje Allaha ili Njegovih imena i svojstava…","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Hrana i piće","v":"Svakodnevnica","n":"20 osnovnih propisa vezanih za bonton konzumiranja hrane i pića","u":"Vjerodostojni hadisi preporučuju da na početku jela i pića treba spomenuti Allaha riječima „Bismillah“…","l":"https://www.facebook.com/pezicelvedin/","p":false},{"k":"Dijaspora","v":"Svakodnevnica","n":"10 bratskih savjeta onima koji dolaze na odmor iz dijaspore","u":"Dobro nama došli u Bosnu i Hercegovinu…","l":"https://www.facebook.com/pezicelvedin/","p":false}]</script>
 <script src="skripta.js"></script>
 </body>
 </html>

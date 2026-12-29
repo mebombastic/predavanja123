@@ -1,41 +1,10 @@
-const FB = "https://www.facebook.com/pezicelvedin/";
-
-// Novi tekst: dodaj red ovdje. „kratko“ je riječ na točku. Polje "link" je opcionalno (direktan link na objavu).
-const OBJAVE = [
-  {kratko:"Ogledalo Kur'ana", vrsta:"Predavanje", tema:"Vjerovanje", naslov:"Vjernik u ogledalu Kur'ana", tekst:"Isječci: „Ne klanjam, ali sam bolji od onih što klanjaju“ i „Zbog roštilja i utakmice ljudi ostavljaju namaz“."},
-  {kratko:"Dunjaluk", vrsta:"Predavanje", tema:"Svakodnevnica", naslov:"Deset savjeta muslimanu sadašnjice", tekst:"Isječak: „Biti vjernik ne znači odreći se dunjaluka: pazi na svoj rejting“."},
-  {kratko:"Halal zarada", vrsta:"Pitanje", tema:"Svakodnevnica", naslov:"Da li je halal zarada od kupovine i preprodaje automobila?", tekst:"Odgovor u kratkom videu."},
-  {kratko:"Dova", vrsta:"Tekst", tema:"Namaz i dova", naslov:"Samo dovi svojim riječima", tekst:"Veoma često dobivam pitanja na kalup: ima li posebna dova za nafaku, za brak, za ženidbu, za uspjeh djece, za potomstvom, za posao…"},
-  {kratko:"Mestve", vrsta:"Tekst", tema:"Namaz i dova", naslov:"Propis potiranja po mestvama – čarapama", tekst:"S obzirom na to da se u zimskom periodu često koristi olakšica potiranja po mestvama ili čarapama, u ovom tekstu navest ćemo osnovne propise o tome…"},
-  {kratko:"Imena djece", vrsta:"Tekst", tema:"Porodica", naslov:"Dvadeset osnovnih propisa vezanih za nadijevanje imena djetetu", tekst:"Islam veliku pažnju posvećuje odgoju djeteta, te pravima djeteta kod njegovih roditelja…"},
-  {kratko:"Razvod", vrsta:"Tekst", tema:"Porodica", naslov:"Ne poigravaj se razvodom!", tekst:"Prema jasnim dokazima Kur'ana i Sunneta dva su razvoda braka opoziva, treći razvod je neopoziv…"},
-  {kratko:"Odgoj", vrsta:"Tekst", tema:"Porodica", naslov:"Sve je do nas!", tekst:"Smatram da je jedna od najvećih obaveza svih nas odgoj budućih naraštaja…"},
-  {kratko:"Urok", vrsta:"Tekst", tema:"Vjerovanje", naslov:"10 načina kako se zaštititi od sihra i uroka", tekst:"1. Ispravno i čvrsto vjerovanje u Allaha. 2. Kontinuirano učenje jutarnjeg i večernjeg zikra. 3. Redovno i skrušeno obavljanje namaza. 4. Čvrst oslonac na Allaha…"},
-  {kratko:"Kucanje u drvo", vrsta:"Tekst", tema:"Vjerovanje", naslov:"Kucanje u drvo da bi se zaštitili od uroka", tekst:"U našem narodu poznat je običaj da kada se govori o nečemu lijepom, na čemu bi nam drugi mogli zavidjeti ili to ureknuti, ljudi rukom kucaju tri puta od drvo…"},
-  {kratko:"Zakletva", vrsta:"Tekst", tema:"Vjerovanje", naslov:"Osnovni propisi o zakletvi koje treba da poznaje svaki musliman", tekst:"Šta je zakletva? Zakletva je potvrđivanje nečega (izrečenog stava ili informacije) uz spominjanje Allaha ili Njegovih imena i svojstava…"},
-  {kratko:"Hrana i piće", vrsta:"Tekst", tema:"Svakodnevnica", naslov:"20 osnovnih propisa vezanih za bonton konzumiranja hrane i pića", tekst:"1. Vjerodostojni hadisi preporučuju da na početku jela i pića treba spomenuti Allaha riječima „Bismillah“. 2. Jesti i piti desnom rukom…"},
-  {kratko:"Dijaspora", vrsta:"Tekst", tema:"Svakodnevnica", naslov:"10 bratskih savjeta onima koji dolaze na odmor iz dijaspore", tekst:"1. Dobro nama došli u Bosnu i Hercegovinu…"},
-  {kratko:"Nova godina", vrsta:"Tekst", tema:"Svakodnevnica", naslov:"10 razloga zašto ja neću slaviti Novu godinu", tekst:"Tekst o tome zašto autor ne obilježava Novu godinu."}
-];
-
-const HADISI = [
-  ["Dok je neki čovjek išao putem, naišao je na putu na granu s trnjem pa ju je sklonio. Uzvišeni Allah ga je za to pohvalio i oprostio mu grijehe.","Prenosi Ebu Hurejra, radijallahu anhu (Muslim)"],
-  ["Ko je uskraćen za blagost uskraćen je za svako dobro.","Prenosi Džerir, radijallahu anhu (Muslim)"],
-  ["Primjer vjernika u njihovoj međusobnoj ljubavi, samilosti i saosjećanju je kao primjer jednog tijela. Kada neki njegov organ oboli, i ostali organi međusobno osjećaju nesanicu i vrućicu.","Prenosi Nu'man b. Bešir, radijallahu anhu (Muslim)"],
-  ["Sadaka nikada nije umanjila imetak, a Allah čovjeku koji oprašta samo ugled povećava. Nikada niko nije radi Allaha ponizan bio, a da ga Allah nije uzdigao.","Prenosi Ebu Hurejra, radijallahu anhu (Muslim)"]
-];
-
+"use strict";
 const $ = s => document.querySelector(s);
-// "Kur'an" i "čarape" se nalaze i kad se kuca bez kvačica i apostrofa
-const norm = s => s.toLowerCase().replace(/đ/g,"dj").normalize("NFD").replace(/[\u0300-\u036f'’]/g,"");
-
-
 const TAU = Math.PI*2;
 const mirno = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stegni = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
-
-function el(tag, props = {}, ...djeca){ const e = Object.assign(document.createElement(tag), props); e.append(...djeca); return e; }
-const vanjski = o => ({href:o.link||FB, target:"_blank", rel:"noopener", textContent:o.link?"Otvori objavu":"Potraži na njegovom Facebooku"});
+// "Kur'an" i "čarape" se nalaze i kad se kuca bez kvačica i apostrofa
+const norm = s => s.toLowerCase().replace(/đ/g,"dj").normalize("NFD").replace(/[\u0300-\u036f'’]/g,"");
 
 /* Zvijezda: n tačaka na krugu, svaka spojena s k-tom sljedećom. Sredina ostaje prazna (poluprečnik r*cos(PI*k/n)). */
 function zvijezda(c, x, y, r, n, k, kut, boja, crtano = 1){
@@ -54,9 +23,8 @@ function platno(cv){
 }
 
 /* 1. Prolaz kroz zvijezdu u portret. Zvijezda ima 12 krakova, kao rešetka na zidu iza njega. */
-const P = platno($("#zvijezda")), prolaz = $("#prolaz"), slika = $("#slika"), foto = $("#slika img");
 const FOTO = {w:1198, h:1800, x:.435, y:.425}; // veličina slike i mjesto lica na njoj
-const pocetak = performance.now();
+let pocetak = performance.now(), P, prolaz, slika, foto;
 function crtajProlaz(t){
   const {c,w,h} = P, uski = w <= 860;
   const p = mirno ? 1 : stegni(scrollY/Math.max(1,prolaz.offsetHeight-innerHeight)), z = stegni(p/.85);
@@ -85,15 +53,14 @@ function crtajProlaz(t){
 }
 
 /* 2. Točak tema */
-const krug = $("#krug"), T = platno($("#krug canvas")), N = OBJAVE.length;
-let cilj = 3, mjesto = cilj, birano = -1;
-const dugmad = OBJAVE.map((o,i) => { const b = el("button",{type:"button",textContent:o.kratko}); b.onclick = () => { if(!vuceno) idi(cilj+razlika(i,cilj)); }; krug.append(b); return b; });
+let krug, T, N, dugmad = [], cilj = 3, mjesto = 3, birano = -1, vuce = null, vuceno = false;
 const razlika = (i,m) => { const d = ((i-m)%N+N)%N; return d>N/2 ? d-N : d; };
 function idi(m){ cilj = m; pokaziTemu(((Math.round(m)%N)+N)%N); if(mirno) mjesto = cilj; trazi(); }
 function pokaziTemu(i){
-  if(i===birano) return; birano = i; const o = OBJAVE[i];
-  $("#tema-vrsta").textContent = o.vrsta; $("#tema-naslov").textContent = o.naslov; $("#tema-tekst").textContent = o.tekst;
-  Object.assign($("#tema-link"), vanjski(o));
+  if(i===birano) return; birano = i; const o = TEME[i], l = $("#tema-link");
+  $("#tema-vrsta").textContent = o.v; $("#tema-naslov").textContent = o.n; $("#tema-tekst").textContent = o.u;
+  l.href = o.p && window.PREGLED ? "#"+o.l : o.l; l.textContent = o.p ? "Pročitaj cijeli tekst" : "Nastavak na Facebooku";
+  if(o.p) l.removeAttribute("target"); else { l.target = "_blank"; l.rel = "noopener"; }
   dugmad.forEach((b,j) => b.setAttribute("aria-current", j===i));
 }
 function crtajTocak(){
@@ -115,45 +82,63 @@ function crtajTocak(){
   c.strokeStyle = "rgba(247,220,235,.4)"; for(const q of [r,r*.76]){ c.beginPath(); c.arc(s,s,q,0,TAU); c.stroke(); }
   return mjesto !== cilj;
 }
-let vuce = null, vuceno = false;
-krug.addEventListener("pointerdown", e => { vuceno = false; vuce = {x:e.clientX,y:e.clientY,m:cilj}; });
 addEventListener("pointermove", e => { if(!vuce) return;
   const d = e.pointerType==="touch" ? e.clientX-vuce.x : e.clientY-vuce.y;
   if(Math.abs(d)>8) vuceno = true;
   if(vuceno) idi(vuce.m-d/52);
 });
 for(const v of ["pointerup","pointercancel"]) addEventListener(v, () => { if(vuce && vuceno) idi(Math.round(cilj)); vuce = null; });
-$("#naprijed").onclick = () => idi(Math.round(cilj)+1);
-$("#nazad").onclick = () => idi(Math.round(cilj)-1);
 
 /* Crta se samo kad se nešto mijenja */
 let zakazano = false;
-function trazi(){ if(!zakazano){ zakazano = true; requestAnimationFrame(kadar); } }
-function kadar(t){ zakazano = false; const a = crtajProlaz(t), b = crtajTocak(); if(a||b) trazi(); }
+function trazi(){ if(!zakazano && prolaz){ zakazano = true; requestAnimationFrame(kadar); } }
+function kadar(t){ zakazano = false; if(!prolaz) return; const a = crtajProlaz(t), b = crtajTocak(); if(a||b) trazi(); }
 addEventListener("scroll", trazi, {passive:true});
-addEventListener("resize", () => { P.mjeri(); T.mjeri(); trazi(); });
-idi(cilj);
+addEventListener("resize", () => { if(prolaz){ P.mjeri(); T.mjeri(); trazi(); } });
 
-/* 3. Spisak i pretraga */
-const redovi = OBJAVE.map(o => {
-  const d = el("details", {}, el("summary", {}, el("h3",{textContent:o.naslov}), el("span",{textContent:o.vrsta})),
-    el("div",{className:"vise"}, el("p",{textContent:o.tekst}), el("a",vanjski(o))));
-  $("#lista").append(d);
-  return {d, trag:norm([o.kratko,o.vrsta,o.naslov,o.tekst,o.tema].join(" "))};
-});
-$("#upit").oninput = () => {
-  const rijeci = norm($("#upit").value).split(/\s+/).filter(Boolean); let n = 0;
-  for(const {d,trag} of redovi){ const ima = rijeci.every(r=>trag.includes(r)); d.hidden = !ima; n += ima; }
-  $("#nista").hidden = n > 0;
-};
+function pocetna(){
+  prolaz = $("#prolaz"); if(!prolaz) return;
+  P = platno($("#zvijezda")); slika = $("#slika"); foto = $("#slika img"); pocetak = performance.now();
+  krug = $("#krug"); T = platno($("#krug canvas")); N = TEME.length; birano = -1; mjesto = cilj;
+  dugmad = TEME.map((o,i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = o.k; b.onclick = () => { if(!vuceno) idi(cilj+razlika(i,cilj)); }; krug.append(b); return b; });
+  krug.onpointerdown = e => { vuceno = false; vuce = {x:e.clientX,y:e.clientY,m:cilj}; };
+  $("#naprijed").onclick = () => idi(Math.round(cilj)+1);
+  $("#nazad").onclick = () => idi(Math.round(cilj)-1);
+  idi(cilj);
+}
 
-/* 4. Hadisi */
-let h = 0;
-$("#dalje").onclick = () => { h=(h+1)%HADISI.length; $("#hadis-tekst").textContent="„"+HADISI[h][0]+"“"; $("#hadis-izvor").textContent=HADISI[h][1]; };
+/* 3. Pretraga tekstova */
+function tekstovi(){
+  const upit = $("#upit"); if(!upit) return;
+  const redovi = [...document.querySelectorAll(".red")].map(d => ({d, trag:norm(d.textContent+" "+d.dataset.trag+" "+d.dataset.tema)}));
+  const dugm = [...document.querySelectorAll("#filter button")]; let tema = "";
+  const filtriraj = () => {
+    const rijeci = norm(upit.value).split(/\s+/).filter(Boolean); let n = 0;
+    for(const {d,trag} of redovi){ const ima = (!tema||d.dataset.tema===tema) && rijeci.every(r => trag.includes(r)); d.hidden = !ima; n += ima; }
+    $("#nista").hidden = n > 0;
+  };
+  upit.oninput = filtriraj;
+  dugm.forEach(b => b.onclick = () => { tema = b.dataset.tema; dugm.forEach(x => x.setAttribute("aria-pressed", x===b)); filtriraj(); });
+}
 
-/* 5. Račun */
-const km = n => { const [c,d] = n.toFixed(2).split("."); return c.replace(/\B(?=(\d{3})+$)/g,".") + (d==="00"?"":","+d) + " KM"; };
-$("#cijena").oninput = $("#kutija").oninput = () => {
-  const broj = id => Math.max(0, parseFloat($(id).value.replace(",",".")) || 0), mj = broj("#cijena")*broj("#kutija")*30;
-  $("#mjesec").textContent = km(mj); $("#godina").textContent = km(mj*12);
-};
+/* 4. Galerija */
+function galerija(){
+  const d = $("#uvecano"); if(!d) return;
+  const sve = [...document.querySelectorAll(".galerija button")]; let i = 0;
+  const pokazi = n => { i = (n+sve.length)%sve.length; const s = sve[i].querySelector("img"), v = d.querySelector("img"); v.src = s.src; v.alt = s.alt; d.querySelector("p").textContent = s.alt; };
+  sve.forEach((b,n) => b.onclick = () => { pokazi(n); d.showModal(); });
+  d.querySelectorAll("button").forEach(b => b.onclick = () => +b.dataset.k ? pokazi(i + +b.dataset.k) : d.close());
+  d.onclick = e => { if(e.target===d) d.close(); };
+  d.onkeydown = e => { if(e.key==="ArrowRight") pokazi(i+1); if(e.key==="ArrowLeft") pokazi(i-1); };
+}
+
+/* 5. Račun za cigarete */
+function racun(){
+  if(!$("#cijena")) return;
+  const km = n => { const [c,d] = n.toFixed(2).split("."); return c.replace(/\B(?=(\d{3})+$)/g,".") + (d==="00"?"":","+d) + " KM"; };
+  const broj = id => Math.max(0, parseFloat($(id).value.replace(",",".")) || 0);
+  $("#cijena").oninput = $("#kutija").oninput = () => { const mj = broj("#cijena")*broj("#kutija")*30; $("#mjesec").textContent = km(mj); $("#godina").textContent = km(mj*12); };
+}
+
+function pokreni(){ pocetna(); tekstovi(); galerija(); racun(); }
+if(!window.PREGLED) pokreni();
